@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Joiner Registration – Manginet Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1F3A;--navy2:#142d52;--navy3:#1a3a6b;
+  --gold:#C9A84C;--gold2:#e8c96a;--gold-pale:#fdf6e3;
+  --white:#fff;--off:#f7f8fc;--muted:#6b7a8d;--border:#dde3ec;
+  --danger:#d93025;--success:#1a8a4a;
+  --radius:12px;--shadow:0 4px 24px rgba(11,31,58,.09);--shadow-lg:0 8px 40px rgba(11,31,58,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--navy);overflow-x:hidden}
+
+html, body {
+  height: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;             /* pushes footer down */
+}
+
+@media(max-width:768px){
+  .footer-top{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;text-align:center}
+}
+
+/* NAV */
+nav{
+  background:var(--navy);
+  padding:1rem 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,.2);
+}
+.nav-brand{display:flex;align-items:center;gap:.85rem;text-decoration:none}
+.nav-logo{width:36px;height:36px;border:2.5px solid var(--gold);border-radius:7px;position:relative;flex-shrink:0}
+.nav-logo::before{content:'';position:absolute;top:6px;left:6px;right:6px;height:2px;background:var(--gold);box-shadow:0 5px 0 var(--gold),0 10px 0 var(--gold)}
+.nav-brand-text{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;letter-spacing:.1em;color:var(--gold2)}
+.nav-links{display:flex;align-items:center;gap:.4rem}
+.nav-links a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.85rem;font-weight:500;padding:.5rem 1rem;border-radius:6px;transition:all .2s}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-links .btn-nav{background:var(--gold);color:var(--navy);font-weight:700;padding:.55rem 1.2rem}
+.nav-links .btn-nav:hover{background:var(--gold2)}
+.nav-hamburger{display:none;background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--navy);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+.mobile-menu.open{display:flex}
+.mobile-menu a{font-size:1.2rem;color:#fff;text-decoration:none;font-weight:600}
+.mobile-menu .close-btn{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:#fff;font-size:1.8rem;cursor:pointer}
+
+/* PAGE HEADER */
+.page-hero{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:#fff;padding:3rem 5% 2.5rem;text-align:center;
+  position:relative;overflow:hidden;
+}
+.page-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.04) 1px,transparent 1px);background-size:50px 50px}
+.page-hero-content{position:relative;z-index:1}
+.page-hero-tag{display:inline-block;background:rgba(201,168,76,.2);border:1px solid rgba(201,168,76,.4);color:var(--gold2);padding:.35rem .9rem;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.75rem,4vw,2.5rem);font-weight:700;margin-bottom:.6rem}
+.page-hero p{color:rgba(255,255,255,.7);font-size:.95rem;max-width:500px;margin:0 auto}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;background:var(--navy);color:#fff;padding:.85rem 1.5rem;border-radius:var(--radius);font-size:.88rem;font-weight:500;box-shadow:var(--shadow-lg);transform:translateY(120px);opacity:0;transition:all .4s cubic-bezier(.175,.885,.32,1.275);max-width:320px;border-left:4px solid var(--gold)}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.err{border-left-color:var(--danger)}
+
+/* FORM CONTAINER */
+.form-wrap{max-width:960px;margin:0 auto;padding:2.5rem 1.5rem 5rem}
+
+/* PROGRESS BAR */
+.progress-bar{display:flex;gap:0;margin-bottom:2.5rem;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+.prog-step{
+  flex:1;padding:.75rem .5rem;text-align:center;
+  background:#fff;font-size:.78rem;font-weight:600;color:var(--muted);
+  border-right:1px solid var(--border);transition:all .3s;cursor:pointer;
+}
+.prog-step:last-child{border-right:none}
+.prog-step .pnum{display:block;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--border);margin-bottom:.2rem}
+.prog-step.done{background:var(--navy);color:#fff}
+.prog-step.done .pnum{color:var(--gold2)}
+.prog-step.active{background:var(--gold);color:var(--navy)}
+.prog-step.active .pnum{color:var(--navy)}
+
+/* FORM SECTION */
+.form-section{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1.75rem;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.sec-head{
+  background:var(--navy);color:#fff;
+  padding:1rem 1.5rem;
+  display:flex;align-items:center;gap:.85rem;
+}
+.sec-head.gold{background:var(--gold);color:var(--navy)}
+.sec-num{width:30px;height:30px;background:var(--gold);color:var(--navy);border-radius:7px;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-head.gold .sec-num{background:var(--navy);color:var(--gold2)}
+.sec-head h2{font-size:.95rem;font-weight:700;letter-spacing:.04em}
+.sec-head p{font-size:.8rem;opacity:.7;margin-top:.1rem}
+.sec-body{padding:1.75rem 1.5rem}
+
+/* FORM GRID */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.25rem}
+.fg.three{grid-template-columns:1fr 1fr 1fr}
+.span2{grid-column:span 2}
+.span3{grid-column:span 3}
+
+/* FORM ELEMENTS */
+.fg-label{font-size:.8rem;font-weight:600;color:var(--navy);letter-spacing:.02em;display:flex;align-items:center;gap:.4rem;margin-bottom:.35rem}
+.fg-label .req{color:var(--danger)}
+.locked-tag{background:#f0f0f0;color:var(--muted);font-size:.68rem;padding:.1rem .4rem;border-radius:4px;font-weight:500}
+input,select,textarea{
+  width:100%;padding:.75rem 1rem;
+  border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--navy);
+  background:#fff;outline:none;transition:all .2s;
+}
+input:focus,select:focus{border-color:var(--navy3);box-shadow:0 0 0 3px rgba(26,58,107,.1)}
+input.err-field{border-color:var(--danger)}
+input[readonly],input.locked{background:var(--off);color:var(--muted);cursor:not-allowed}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:3rem}
+.pw-eye{position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--muted)}
+
+/* PLAN SELECTOR */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:.5rem}
+.plan-opt{
+  border:2px solid var(--border);border-radius:10px;padding:1.25rem;
+  cursor:pointer;transition:all .2s;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+}
+.plan-opt:hover{border-color:var(--navy)}
+.plan-opt.selected{border-color:var(--gold);background:var(--gold-pale)}
+.plan-opt input[type=radio]{display:none}
+.plan-icon{font-size:1.75rem}
+.plan-name{font-weight:700;font-size:.9rem;color:var(--navy)}
+.plan-desc{font-size:.77rem;color:var(--muted);line-height:1.4}
+
+/* EXTENDED MEMBERS */
+.ext-header{
+  display:grid;grid-template-columns:2fr 1.4fr 1.1fr .8fr 1.1fr 36px;
+  gap:.6rem;padding:.6rem 1.5rem;
+  background:var(--off);border-bottom:1px solid var(--border);
+  font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+}
+.ext-row{
+  display:grid;grid-template-columns:2fr 1.4fr 1.1fr .8fr 1.1fr 36px;
+  gap:.6rem;padding:.75rem 1.5rem;border-bottom:1px solid var(--border);align-items:center;
+}
+.ext-row input,.ext-row select{padding:.55rem .75rem;font-size:.85rem}
+.ext-del{background:none;border:1px solid #fbb;border-radius:6px;color:var(--danger);width:32px;height:32px;cursor:pointer;font-size:.9rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.ext-del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.add-ext-btn{
+  margin:1rem 1.5rem;
+  display:inline-flex;align-items:center;gap:.5rem;
+  border:2px dashed var(--border);background:none;color:var(--muted);
+  padding:.65rem 1.25rem;border-radius:8px;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.add-ext-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-pale)}
+
+/* BENEFICIARY */
+.benef-box{border:1px solid var(--border);border-radius:10px;padding:1.5rem;background:var(--off)}
+
+/* DECLARATION */
+.decl-box{
+  background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.05));
+  border:1px solid rgba(201,168,76,.4);border-radius:10px;
+  padding:1.25rem 1.5rem;font-size:.92rem;line-height:1.75;margin-bottom:1.5rem;
+}
+.decl-box strong{color:var(--navy3)}
+
+/* SIGNATURE */
+.sig-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.sig-tabs{display:flex;border-bottom:1px solid var(--border)}
+.sig-tab{
+  flex:1;padding:.7rem;border:none;background:#fff;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;
+  color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;
+}
+.sig-tab.active{color:var(--navy);border-bottom-color:var(--gold);background:var(--gold-pale)}
+.sig-body{padding:1rem}
+canvas{border:1.5px dashed var(--border);border-radius:8px;background:#fff;cursor:crosshair;max-width:100%;display:block;touch-action:none}
+.sig-controls{margin-top:.5rem;display:flex;gap:.5rem}
+.btn-sm{background:var(--off);border:1px solid var(--border);color:var(--text);padding:.4rem .85rem;border-radius:6px;font-size:.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-sm:hover{background:var(--border)}
+#sig-initials-wrap input{font-family:'Playfair Display',serif;font-size:1.75rem;letter-spacing:.1em;max-width:300px;margin-bottom:.75rem;font-style:italic}
+
+/* OFFICE USE ONLY */
+.office-section{border:2px dashed var(--border);border-radius:var(--radius);background:var(--off);overflow:hidden}
+.office-section .sec-head {
+  background: var(--navy3);   /* darker navy */
+  color: #fff;                /* strong text contrast */
+}
+.office-section .sec-head .sec-num {
+  background: var(--gold);    /* gold badge */
+  color: var(--navy);
+}
+.office-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.5rem;padding:1.5rem}
+.office-note{padding:0 1.5rem 1rem;font-size:.8rem;color:var(--muted);font-style:italic}
+
+/* BUTTONS */
+.btn-primary{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:#fff;border:none;padding:.9rem 2rem;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .25s;letter-spacing:.02em;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(11,31,58,.3)}
+.btn-outline{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:#fff;border:none;padding:.9rem 2rem;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .25s;letter-spacing:.02em;
+  text-decoration: none;
+  text-align: center;
+}
+.btn-outline:hover{background:var(--navy);color:#fff}
+.form-actions{display:flex;justify-content:flex-end;gap:1rem;padding-top:1rem;flex-wrap:wrap;}
+
+/* FOOTER */
+footer{
+  background:#060f1d;color:rgba(255,255,255,.55);
+  padding:3.5rem 5% 2rem;
+  width:100%;          /* stretch left to right */
+  flex-shrink:0;
+}
+.footer-top{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr;
+  gap:2.5rem;margin-bottom:2.5rem;
+}
+.footer-brand p{font-size:.88rem;line-height:1.7;margin-top:1rem;max-width:280px}
+.footer-col h4{
+  font-family:'Playfair Display',serif;font-size:.95rem;
+  color:var(--gold2);margin-bottom:1.1rem;
+}
+.footer-col a{
+  display:block;color:rgba(255,255,255,.55);text-decoration:none;
+  font-size:.85rem;margin-bottom:.55rem;transition:color .2s;
+}
+.footer-col a:hover{color:var(--gold2)}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.08);padding-top:1.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:1rem;font-size:.8rem;
+}
+.footer-bottom span{color:rgba(255,255,255,.35)}
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links{display:none}.nav-hamburger{display:block}
+  .fg,.fg.three{grid-template-columns:1fr}
+  .span2,.span3{grid-column:span 1}
+  .plan-grid{grid-template-columns:1fr}
+  .ext-header{display:none}
+  .ext-row{grid-template-columns:1fr 1fr;gap:.5rem}
+  .ext-row>*:nth-child(n+4){grid-column:span 1}
+  .office-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;text-align:center}
+  .form-actions{flex-direction:column}
+  .form-actions button{width:100%}
+  .progress-bar{display:none}
+}
+@media(max-width:480px){
+  .sec-body{padding:1.25rem 1rem}
+  .ext-row{padding:.65rem 1rem;grid-template-columns:1fr 1fr}
+  .ext-row .ext-del{justify-self:end}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo"></div>
+    <span class="nav-brand-text">MANGINET LIFE</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Logout</a>
+    <a href="user_dashboard.html">User Dashboard</a>
+    <a href="admin_dashboard.html">Admin Dashboard</a>
+  </div>
+  <button class="nav-hamburger" onclick="openMenu()">☰</button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="close-btn" onclick="closeMenu()">✕</button>
+  <a href="index.html" onclick="closeMenu()">Home</a>
+  <a href="user_dashboard.html" onclick="closeMenu()">User Dashboard</a>
+  <a href="admin_dashboard.html" onclick="closeMenu()">Admin Dashboard</a>
+</div>
+
+<main>
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- PAGE HEADER -->
+<div class="page-hero">
+  <div class="page-hero-content">
+    <div class="page-hero-tag">New Joiner Form</div>
+    <h1>Burial Scheme Registration</h1>
+    <p>Complete all sections below. No login required to register.</p>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="form-wrap">
+
+  <!-- PROGRESS -->
+  <div class="progress-bar">
+    <div class="prog-step active" onclick="scrollTo('.secA')"><span class="pnum">A</span>Primary Member</div>
+    <div class="prog-step" onclick="scrollTo('.secB')"><span class="pnum">B</span>Extended Members</div>
+    <div class="prog-step" onclick="scrollTo('.secC')"><span class="pnum">C</span>Beneficiary</div>
+    <div class="prog-step" onclick="scrollTo('.secD')"><span class="pnum">D</span>Declaration</div>
+    <div class="prog-step" onclick="scrollTo('.secE')"><span class="pnum">★</span>Office Use</div>
+  </div>
+
+  <!-- SECTION A: PRIMARY MEMBER -->
+  <div class="form-section secA" id="secA">
+    <div class="sec-head">
+      <div class="sec-num">A</div>
+      <div><h2>Primary Member Details</h2><p>Your personal information as the main policy holder</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="fg">
+        <div class="span2">
+          <div class="fg-label">Full Names <span class="req">*</span></div>
+          <input type="text" id="r-fullname" placeholder="Full names as per South African ID">
+        </div>
+        <div>
+          <div class="fg-label">SA ID Number <span class="req">*</span></div>
+          <input type="text" id="r-id" placeholder="13-digit ID number" maxlength="13" oninput="autoFillDOB()">
+        </div>
+        <div>
+          <div class="fg-label">Date of Birth <span class="req">*</span></div>
+          <input type="date" id="r-dob">
+        </div>
+        <div>
+          <div class="fg-label">Gender <span class="req">*</span></div>
+          <select id="r-gender">
+            <option value="">Select gender</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <div class="fg-label">Marital Status</div>
+          <select id="r-marital">
+            <option value="">Select status</option>
+            <option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option>
+          </select>
+        </div>
+        <div>
+          <div class="fg-label">Contact Number <span class="req">*</span></div>
+          <input type="tel" id="r-phone" placeholder="+27 XX XXX XXXX">
+        </div>
+        <div>
+          <div class="fg-label">Email Address <span class="req">*</span></div>
+          <input type="email" id="r-email" placeholder="your@email.com">
+        </div>
+        <div class="span2">
+          <div class="fg-label">Residential Address <span class="req">*</span></div>
+          <input type="text" id="r-address" placeholder="Street, Suburb, City, Postal Code">
+        </div>
+        <div class="span2">
+          <div class="fg-label">Postal Address <em style="font-size:.78rem;font-weight:400;color:var(--muted)">(if different from residential)</em></div>
+          <input type="text" id="r-postal" placeholder="Leave blank if same as above">
+        </div>
+      </div>
+
+      <!-- PLAN SELECTOR -->
+<!----      <div style="margin-top:1.5rem">
+        <div class="fg-label" style="margin-bottom:.75rem">Preferred Coverage Option <span class="req">*</span></div>
+        <div class="plan-grid" id="planGrid">
+          <label class="plan-opt" onclick="selectPlan('Standard',this)">
+            <input type="radio" name="plan" value="Standard">
+            <div class="plan-icon">📋</div>
+            <div class="plan-name">Standard Plan</div>
+            <div class="plan-desc">Essential burial coverage for you and your family</div>
+          </label>
+          <label class="plan-opt" onclick="selectPlan('Premium',this)">
+            <input type="radio" name="plan" value="Premium">
+            <div class="plan-icon">💎</div>
+            <div class="plan-name">Premium Plan</div>
+            <div class="plan-desc">Enhanced coverage with additional benefits</div>
+          </label>
+          <label class="plan-opt" onclick="selectPlan('Executive',this)">
+            <input type="radio" name="plan" value="Executive">
+            <div class="plan-icon">🌟</div>
+            <div class="plan-name">Executive Plan</div>
+            <div class="plan-desc">Comprehensive top-tier burial coverage</div>
+          </label>
+        </div>
+      </div> ---->
+
+        
+       <div class="fg" style="margin-top:1.25rem">
+        <div>
+            <div class="fg-label">Coverage Plan <span class="req">*</span></div>
+            <select id="r-plan">
+                <option value="">Select Plan</option>
+                <option value="Standard">Standard Plan</option>
+                <option value="Premium">Premium Plan</option>
+                <option value="Executive">Executive Plan</option>
+            </select>
+        </div>
+    </div>
+
+      <div class="fg" style="margin-top:1.25rem">
+        <div>
+          <div class="fg-label">Cover Start Date <span class="req">*</span></div>
+          <input type="date" id="r-startdate">
+        </div>
+        <div>
+          <div class="fg-label">Premium Pay Date <em style="font-size:.78rem;font-weight:400;color:var(--muted)">(day of month)</em></div>
+          <input type="number" id="r-payday" min="1" max="31" placeholder="e.g. 25">
+        </div>
+        <div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B: EXTENDED MEMBERS -->
+  <div class="form-section secB" id="secB">
+    <div class="sec-head">
+      <div class="sec-num">B</div>
+      <div><h2>Extended Member Details</h2><p>Add up to 13 household/family members to your policy</p></div>
+    </div>
+    <div class="ext-header">
+      <span>Full Name</span><span>ID Number</span><span>Date of Birth</span><span>Gender</span><span>Relationship</span><span></span>
+    </div>
+    <div id="ext-rows"></div>
+    <button type="button" class="add-ext-btn" id="addExtBtn" onclick="addExtRow()">
+      + Add Extended Member
+    </button>
+  </div>
+
+  <!-- SECTION C: BENEFICIARY -->
+  <div class="form-section secC" id="secC">
+    <div class="sec-head">
+      <div class="sec-num">C</div>
+      <div><h2>Beneficiary Details</h2><p>Person to receive payout in case of claim</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="benef-box">
+        <div class="fg">
+          <div>
+            <div class="fg-label">Full Name <span class="req">*</span></div>
+            <input type="text" id="b-name" placeholder="Beneficiary full name">
+          </div>
+          <div>
+            <div class="fg-label">ID Number <span class="req">*</span></div>
+            <input type="text" id="b-id" placeholder="13-digit SA ID" maxlength="13">
+          </div>
+          <div>
+            <div class="fg-label">Relationship to Primary Member <span class="req">*</span></div>
+            <input type="text" id="b-rel" placeholder="e.g. Spouse, Son, Daughter">
+          </div>
+          <div>
+            <div class="fg-label">Contact Number <span class="req">*</span></div>
+            <input type="tel" id="b-phone" placeholder="+27 XX XXX XXXX">
+          </div>
+          <div class="span2">
+            <div class="fg-label">Email Address <em style="font-size:.78rem;font-weight:400;color:var(--muted)">(optional)</em></div>
+            <input type="email" id="b-email" placeholder="beneficiary@email.com">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION D: DECLARATION -->
+  <div class="form-section secD" id="secD">
+    <div class="sec-head">
+      <div class="sec-num">D</div>
+      <div><h2>Declaration &amp; Signature</h2><p>Read and sign below to submit your application</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="decl-box">
+  I, 
+  <input type="text" id="decl-name" 
+         placeholder="Your full name" 
+         style="border:none;border-bottom:1px solid var(--border);
+                background:transparent;font-weight:600;
+                font-family:'Playfair Display',serif;
+                font-size:1rem;width:220px;outline:none;">
+  , confirm that the information provided is true and accurate. 
+  I understand and agree to the terms and conditions of the 
+  <strong>Manginet Life Burial Scheme</strong>.
+</div>
+
+      <div class="sig-wrap">
+        <div class="sig-tabs">
+          <button type="button" class="sig-tab active" onclick="setSigMode('draw',this)">✍&nbsp; Draw Signature</button>
+          <button type="button" class="sig-tab" onclick="setSigMode('initials',this)">Aa&nbsp; Use Initials</button>
+        </div>
+        <div class="sig-body" id="sigDrawWrap">
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">Draw your signature in the box below:</p>
+          <canvas id="sigCanvas" width="700" height="150"></canvas>
+          <div class="sig-controls">
+            <button type="button" class="btn-sm" onclick="clearCanvas('sigCanvas')">Clear</button>
+          </div>
+        </div>
+        <div class="sig-body" id="sigInitialsWrap" style="display:none">
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">Type your initials below — they will be rendered in script style:</p>
+          <input type="text" id="initialsInput" placeholder="e.g. T.M." maxlength="8" oninput="drawInitials('initialsInput','initialsCanvas')" style="max-width:220px;font-family:'Playfair Display',serif;font-size:1.5rem;letter-spacing:.12em;font-style:italic">
+          <canvas id="initialsCanvas" width="300" height="100" style="margin-top:.75rem"></canvas>
+        </div>
+      </div>
+
+      <div class="fg" style="margin-top:1.25rem">
+        <div>
+          <div class="fg-label">Date</div>
+          <input type="date" id="r-decldate">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION E: OFFICE USE ONLY -->
+  <div class="form-section secE office-section" id="secE">
+    <div class="sec-head" >
+      <div class="sec-num" >★</div>
+      <div><h2>For Office Use Only</h2><p>To be completed by Manginet Life staff</p></div>
+    </div>
+    <div class="office-note">⚠ This section is for internal office use. Members should leave it blank.</div>
+    <div class="office-grid">
+      <div>
+        <div class="fg-label">Agent Name</div>
+        <input type="text" id="o-agent-name" placeholder="Agent full name">
+      </div>
+      <div>
+        <div class="fg-label">Agent Code</div>
+        <input type="text" id="o-agent-code" placeholder="e.g. MGL-0042">
+      </div>
+      <div>
+        <div class="fg-label">Agent Signature</div>
+        <div class="sig-wrap" style="margin-top:.25rem">
+          <div class="sig-tabs">
+            <button type="button" class="sig-tab active" onclick="setOfficeSigMode('draw',this)">✍ Draw</button>
+            <button type="button" class="sig-tab" onclick="setOfficeSigMode('initials',this)">Aa Initials</button>
+          </div>
+          <div class="sig-body" id="officeDrawWrap">
+            <canvas id="officeCanvas" width="400" height="100"></canvas>
+            <div class="sig-controls"><button type="button" class="btn-sm" onclick="clearCanvas('officeCanvas')">Clear</button></div>
+          </div>
+          <div class="sig-body" id="officeInitialsWrap" style="display:none">
+            <input type="text" id="officeInitialsInput" placeholder="Initials" maxlength="8" oninput="drawInitials('officeInitialsInput','officeInitialsCanvas')" style="max-width:180px;font-family:'Playfair Display',serif;font-size:1.25rem;font-style:italic">
+            <canvas id="officeInitialsCanvas" width="220" height="80" style="margin-top:.5rem"></canvas>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="fg-label">Date Captured</div>
+        <input type="date" id="o-date">
+      </div>
+      <div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="form-actions">
+    <a href="index.html" class="btn-outline">Back to Home</a>
+    <button type="button" class="btn-primary" onclick="submitForm()">Submit Registration</button>
+  </div>
+
+</div><!-- end form-wrap -->
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-brand" style="text-decoration:none">
+        <div class="nav-logo"></div>
+        <span style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;letter-spacing:.1em;color:#e8c96a">MANGINET LIFE</span>
+      </a>
+      <p>Providing dignified burial coverage for South African families. Register today and give your loved ones the security they deserve.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="home.html">New Joiner Form</a>
+      <a href="login.html">Member Login</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <a href="tel:+27645034175">+27 64 503 4175</a>
+      <a href="mailto:admin@manginet.co.za">admin@manginet.co.za</a>
+      <a href="https://www.manginet.co.za" target="_blank">www.manginet.co.za</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Manginet Life. All rights reserved.</span>
+    <span>Designed by Maluleke Hlulani.</span>
+  </div>
+</footer>
+
+<script>
+// ===== NAV =====
+function openMenu(){document.getElementById('mobileMenu').classList.add('open')}
+function closeMenu(){document.getElementById('mobileMenu').classList.remove('open')}
+
+// ===== TOAST =====
+function toast(msg,isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show'+(isErr?' err':'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',3500);
+}
+
+// ===== PLAN SELECTION =====
+let selectedPlan='';
+function selectPlan(plan,el){
+  selectedPlan=plan;
+  document.querySelectorAll('.plan-opt').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked=true;
+}
+
+// ===== DOB AUTO-FILL FROM ID =====
+function autoFillDOB(){
+  const id=document.getElementById('r-id').value;
+  if(id.length>=6){
+    const y=id.substring(0,2);
+    const m=id.substring(2,4);
+    const d=id.substring(4,6);
+    const year=(parseInt(y)<30?'20':'19')+y;
+    const dob=`${year}-${m}-${d}`;
+    document.getElementById('r-dob').value=dob;
+  }
+}
+
+// ===== PASSWORD TOGGLE =====
+function togglePw(id,btn){
+  const el=document.getElementById(id);
+  el.type=el.type==='password'?'text':'password';
+  btn.textContent=el.type==='text'?'🙈':'👁';
+}
+
+// ===== DECLARATION NAME PREVIEW =====
+document.getElementById('r-fullname').addEventListener('input',function(){
+  document.getElementById('decl-name').textContent=this.value||'_______________________________';
+});
+
+// ===== DEFAULT DATES =====
+document.getElementById('r-decldate').value=new Date().toISOString().split('T')[0];
+document.getElementById('o-date').value=new Date().toISOString().split('T')[0];
+
+// ===== EXTENDED MEMBERS =====
+let extCount=0;
+function addExtRow(data = {}) {
+  if (extCount >= 13) {
+    toast('Maximum 13 extended members.', true);
+    return;
+  }
+  const container = document.getElementById('ext-rows');
+  const row = document.createElement('div');
+  row.className = 'ext-row';
+  row.innerHTML = `
+    <div>
+      <div class="fg-label">Full Name</div>
+      <input type="text" class="ext-fn" placeholder="Full name" value="${data.fullname || ''}">
+    </div>
+    <div>
+      <div class="fg-label">ID Number</div>
+      <input type="text" class="ext-id" placeholder="ID number" maxlength="13" value="${data.idNumber || ''}">
+    </div>
+    <div>
+      <div class="fg-label">Date of Birth</div>
+      <input type="date" class="ext-dob" value="${data.dob || ''}">
+    </div>
+    <div>
+      <div class="fg-label">Gender</div>
+      <select class="ext-gen">
+        <option value="">Select</option>
+        <option ${data.gender === 'Male' ? 'selected' : ''}>Male</option>
+        <option ${data.gender === 'Female' ? 'selected' : ''}>Female</option>
+        <option ${data.gender === 'Other' ? 'selected' : ''}>Other</option>
+      </select>
+    </div>
+    <div>
+      <div class="fg-label">Relationship</div>
+      <input type="text" class="ext-rel" placeholder="e.g. Spouse" value="${data.relationship || ''}">
+    </div>
+    <div>
+      <button type="button" class="ext-del" onclick="removeExtRow(this)" title="Remove">✕</button>
+    </div>
+  `;
+  container.appendChild(row);
+  extCount++;
+  if (extCount >= 13) document.getElementById('addExtBtn').style.display = 'none';
+}
+
+function removeExtRow(btn){
+  btn.closest('.ext-row').remove();
+  extCount--;
+  document.getElementById('addExtBtn').style.display='';
+}
+function collectExt(){
+  return Array.from(document.querySelectorAll('#ext-rows .ext-row')).map(r=>({
+    fullname:r.querySelector('.ext-fn').value.trim(),
+    idNumber:r.querySelector('.ext-id').value.trim(),
+    dob:r.querySelector('.ext-dob').value,
+    gender:r.querySelector('.ext-gen').value,
+    relationship:r.querySelector('.ext-rel').value.trim()
+  })).filter(r=>r.fullname);
+}
+
+// ===== SIGNATURE CANVAS =====
+const canvases={};
+function initCanvas(id){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');
+  let drawing=false;
+  function pos(e){
+    const r=c.getBoundingClientRect();
+    const sx=c.width/r.width,sy=c.height/r.height;
+    if(e.touches)return{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy};
+    return{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};
+  }
+  c.addEventListener('mousedown',e=>{drawing=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.x,p.y)});
+  c.addEventListener('mousemove',e=>{if(!drawing)return;const p=pos(e);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#0B1F3A';ctx.lineTo(p.x,p.y);ctx.stroke()});
+  c.addEventListener('mouseup',()=>{drawing=false;ctx.beginPath()});
+  c.addEventListener('mouseleave',()=>{drawing=false;ctx.beginPath()});
+  c.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.x,p.y)},{passive:false});
+  c.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#0B1F3A';ctx.lineTo(p.x,p.y);ctx.stroke()},{passive:false});
+  c.addEventListener('touchend',e=>{e.preventDefault();drawing=false;ctx.beginPath()},{passive:false});
+}
+function clearCanvas(id){const c=document.getElementById(id);c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function drawInitials(inputId,canvasId){
+  const val=document.getElementById(inputId).value;
+  const c=document.getElementById(canvasId);
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.font=`italic bold ${Math.min(c.height*.55,52)}px "Playfair Display",serif`;
+  ctx.fillStyle='#0B1F3A';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(val,c.width/2,c.height/2);
+}
+
+// Init canvases
+initCanvas('sigCanvas');
+initCanvas('officeCanvas');
+
+// ===== SIG MODE TOGGLES =====
+function setSigMode(mode,btn){
+  document.querySelectorAll('#secD .sig-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sigDrawWrap').style.display=mode==='draw'?'':'none';
+  document.getElementById('sigInitialsWrap').style.display=mode==='initials'?'':'none';
+  if(mode==='initials')initCanvas('initialsCanvas');
+}
+function setOfficeSigMode(mode,btn){
+  btn.closest('.sig-wrap').querySelectorAll('.sig-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('officeDrawWrap').style.display=mode==='draw'?'':'none';
+  document.getElementById('officeInitialsWrap').style.display=mode==='initials'?'':'none';
+  if(mode==='initials')initCanvas('officeInitialsCanvas');
+}
+
+// ===== SCROLL PROGRESS =====
+function scrollTo(cls){document.querySelector(cls).scrollIntoView({behavior:'smooth',block:'start'})}
+window.addEventListener('scroll',()=>{
+  const sections=['secA','secB','secC','secD','secE'];
+  const steps=document.querySelectorAll('.prog-step');
+  let active=0;
+  sections.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<window.innerHeight*.6)active=i;
+  });
+  steps.forEach((s,i)=>{
+    s.classList.toggle('active',i===active);
+    s.classList.toggle('done',i<active);
+  });
+});
+
+// ===== SUBMIT =====
+function submitForm(){
+  const req=[
+    {id:'r-fullname',label:'Full Name'},
+    {id:'r-id',label:'ID Number'},
+    {id:'r-dob',label:'Date of Birth'},
+    {id:'r-gender',label:'Gender'},
+    {id:'r-phone',label:'Contact Number'},
+    {id:'r-email',label:'Email Address'},
+    {id:'r-address',label:'Residential Address'},
+    {id:'r-pw',label:'Password'},
+    {id:'b-name',label:'Beneficiary Name'},
+    {id:'b-id',label:'Beneficiary ID'},
+    {id:'b-rel',label:'Beneficiary Relationship'},
+    {id:'b-phone',label:'Beneficiary Contact'},
+  ];
+  for(const f of req){
+    const el=document.getElementById(f.id);
+    if(!el||!el.value.trim()){
+      el&&el.classList.add('err-field');
+      toast(`Please complete: ${f.label}`,true);
+      el&&el.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    el.classList.remove('err-field');
+  }
+  if(!selectedPlan){toast('Please select a Coverage Plan.',true);document.getElementById('planGrid').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const idVal=document.getElementById('r-id').value.trim();
+  if(!/^\d{13}$/.test(idVal)){toast('ID Number must be exactly 13 digits.',true);return;}
+  const pw=document.getElementById('r-pw').value;
+  const pw2=document.getElementById('r-pw2').value;
+  if(pw2&&pw!==pw2){toast('Passwords do not match.',true);return;}
+  if(!document.getElementById('r-startdate').value){toast('Please select a Cover Start Date.',true);return;}
+
+  // Build data
+  const sigMode=document.getElementById('sigDrawWrap').style.display!=='none'?'draw':'initials';
+  const sigCanvas=sigMode==='draw'?document.getElementById('sigCanvas'):document.getElementById('initialsCanvas');
+
+  const member={
+    id:'MBR'+Date.now(),
+    fullname:document.getElementById('r-fullname').value.trim(),
+    idNumber:idVal,
+    dob:document.getElementById('r-dob').value,
+    gender:document.getElementById('r-gender').value,
+    marital:document.getElementById('r-marital').value,
+    phone:document.getElementById('r-phone').value.trim(),
+    email:document.getElementById('r-email').value.trim().toLowerCase(),
+    address:document.getElementById('r-address').value.trim(),
+    postal:document.getElementById('r-postal').value.trim(),
+    plan:selectedPlan,
+    startDate:document.getElementById('r-startdate').value,
+    payDay:document.getElementById('r-payday').value,
+    password:pw,
+    isAdmin:false,
+    extendedMembers:collectExt(),
+    beneficiary:{
+      name:document.getElementById('b-name').value.trim(),
+      idNumber:document.getElementById('b-id').value.trim(),
+      relationship:document.getElementById('b-rel').value.trim(),
+      phone:document.getElementById('b-phone').value.trim(),
+      email:document.getElementById('b-email').value.trim()
+    },
+    officeUse:{
+      agentName:document.getElementById('o-agent-name').value.trim(),
+      agentCode:document.getElementById('o-agent-code').value.trim(),
+      date:document.getElementById('o-date').value,
+      policyNumber:document.getElementById('o-policy').value.trim(),
+      status:document.getElementById('o-status').value,
+      notes:document.getElementById('o-notes').value.trim()
+    },
+    signature:sigCanvas.toDataURL(),
+    registeredAt:new Date().toISOString()
+  };
+
+  // Save to localStorage
+  const existing=JSON.parse(localStorage.getItem('manginet_members')||'[]');
+  if(existing.find(m=>m.idNumber===idVal)){toast('A member with this ID already exists.',true);return;}
+  existing.push(member);
+  localStorage.setItem('manginet_members',JSON.stringify(existing));
+
+  toast('✅ Registration submitted successfully!');
+  setTimeout(()=>window.location.href='login.html',2000);
+}
+</script>
+</body>
+</html>

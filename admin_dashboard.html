@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard – Manginet Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1F3A;--navy2:#142d52;--navy3:#1a3a6b;
+  --gold:#C9A84C;--gold2:#e8c96a;--gold-pale:#fdf6e3;
+  --white:#fff;--off:#f4f6fb;--muted:#6b7a8d;--border:#dde3ec;
+  --danger:#d93025;--success:#1a8a4a;--warn:#d97706;
+  --sidebar:260px;--topbar:64px;
+  --radius:12px;--shadow:0 2px 16px rgba(11,31,58,.08);--shadow-md:0 4px 24px rgba(11,31,58,.12);--shadow-lg:0 8px 40px rgba(11,31,58,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--navy);min-height:100vh;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar);
+  background:linear-gradient(180deg,var(--navy) 0%,#081628 100%);
+  color:#fff;z-index:300;display:flex;flex-direction:column;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+.sb-brand{
+  padding:1.5rem 1.25rem 1.25rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;gap:.75rem;
+}
+.sb-logo{width:36px;height:36px;border:2px solid var(--gold);border-radius:8px;position:relative;flex-shrink:0}
+.sb-logo::before{content:'';position:absolute;top:6px;left:6px;right:6px;height:2px;background:var(--gold);box-shadow:0 5px 0 var(--gold),0 10px 0 var(--gold)}
+.sb-title{font-family:'Playfair Display',serif;font-size:.85rem;font-weight:700;letter-spacing:.1em;color:var(--gold2);flex:1;line-height:1.3}
+.sb-close{display:none;background:none;border:none;color:rgba(255,255,255,.5);font-size:1.2rem;cursor:pointer;padding:.25rem}
+
+.sb-user{
+  padding:1.1rem 1.25rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;gap:.75rem;
+}
+.sb-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),#8a5c10);
+  color:var(--navy);font-weight:800;font-size:.95rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  border:2px solid rgba(201,168,76,.3);
+}
+.sb-user-info strong{display:block;font-size:.88rem;color:#fff}
+.sb-user-info span{font-size:.75rem;color:var(--gold2);background:rgba(201,168,76,.15);padding:.1rem .5rem;border-radius:10px}
+
+.sb-nav{flex:1;padding:1rem .75rem;overflow-y:auto}
+.sb-section-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:.6rem .75rem;margin-top:.5rem}
+.nav-item{
+  display:flex;align-items:center;gap:.85rem;
+  padding:.75rem 1rem;border-radius:9px;
+  color:rgba(255,255,255,.65);text-decoration:none;
+  font-size:.88rem;font-weight:500;cursor:pointer;border:none;background:none;width:100%;text-align:left;
+  transition:all .18s;margin-bottom:.15rem;
+}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:var(--gold);color:var(--navy);font-weight:700}
+.nav-item .ni{font-size:1rem;width:1.2rem;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:.68rem;font-weight:700;padding:.15rem .45rem;border-radius:10px;min-width:20px;text-align:center}
+.nav-item.active .nav-badge{background:rgba(11,31,58,.25);color:var(--navy)}
+
+.sb-footer{padding:1.25rem;border-top:1px solid rgba(255,255,255,.08)}
+.btn-logout{
+  width:100%;background:rgba(217,48,37,.15);border:1px solid rgba(217,48,37,.3);
+  color:#f87171;padding:.7rem;border-radius:8px;font-family:'DM Sans',sans-serif;
+  font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;
+}
+.btn-logout:hover{background:rgba(217,48,37,.25);color:#fca5a5}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{
+  height:var(--topbar);background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:1rem;padding:0 1.75rem;
+  position:sticky;top:0;z-index:200;box-shadow:var(--shadow);
+}
+.tb-hamburger{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--navy);padding:.25rem}
+.tb-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--navy);flex:1}
+.tb-search{
+  position:relative;display:flex;align-items:center;
+}
+.tb-search input{
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:.5rem .9rem .5rem 2.4rem;font-size:.85rem;font-family:'DM Sans',sans-serif;
+  outline:none;width:220px;transition:all .2s;background:var(--off);
+}
+.tb-search input:focus{border-color:var(--navy3);width:280px;background:#fff}
+.tb-search-icon{position:absolute;left:.75rem;color:var(--muted);font-size:.9rem}
+.tb-actions{display:flex;align-items:center;gap:.75rem}
+.tb-notif{
+  width:36px;height:36px;border-radius:50%;background:var(--off);
+  border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1rem;position:relative;transition:all .2s;
+}
+.tb-notif:hover{background:var(--border)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid #fff}
+
+/* ── CONTENT ── */
+.content{padding:1.75rem;flex:1}
+
+/* ── STATS CARDS ── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:1.75rem}
+.stat-card{
+  background:#fff;border-radius:var(--radius);padding:1.5rem;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:1rem;
+  transition:transform .2s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.stat-card.c1::after{background:linear-gradient(90deg,var(--navy),var(--navy3))}
+.stat-card.c2::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.stat-card.c3::after{background:linear-gradient(90deg,var(--success),#22c55e)}
+.stat-card.c4::after{background:linear-gradient(90deg,var(--warn),#f59e0b)}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.stat-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;
+}
+.stat-card.c1 .stat-icon{background:rgba(11,31,58,.08)}
+.stat-card.c2 .stat-icon{background:rgba(201,168,76,.12)}
+.stat-card.c3 .stat-icon{background:rgba(26,138,74,.1)}
+.stat-card.c4 .stat-icon{background:rgba(217,119,6,.1)}
+.stat-info{flex:1}
+.stat-info label{font-size:.78rem;color:var(--muted);font-weight:500;display:block;margin-bottom:.25rem}
+.stat-info strong{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--navy);display:block;line-height:1}
+.stat-info span{font-size:.75rem;color:var(--success);font-weight:600;margin-top:.25rem;display:block}
+
+/* ── PANELS ── */
+.panel{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;margin-bottom:1.5rem}
+.panel-head{
+  padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+.panel-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--navy)}
+.panel-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+
+/* ── SEARCH BAR ── */
+.search-wrap{padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.search-bar{
+  flex:1;position:relative;min-width:200px;
+}
+.search-bar input{
+  width:100%;padding:.7rem 1rem .7rem 2.6rem;
+  border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:all .2s;
+}
+.search-bar input:focus{border-color:var(--navy3);box-shadow:0 0 0 3px rgba(26,58,107,.08)}
+.search-bar .si{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filter-select{
+  padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;
+  color:var(--navy);background:#fff;cursor:pointer;
+}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+thead th{
+  background:var(--navy);color:#fff;padding:.85rem 1rem;
+  text-align:left;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;
+  white-space:nowrap;
+}
+thead th:first-child{border-radius:0}
+tbody td{padding:.9rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover td{background:#f8f9fc}
+.td-name{display:flex;align-items:center;gap:.75rem}
+.td-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--navy2),var(--navy3));
+  color:#fff;font-size:.8rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.td-name-info strong{display:block;font-size:.88rem;color:var(--navy)}
+.td-name-info span{font-size:.75rem;color:var(--muted)}
+
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .7rem;border-radius:20px;font-size:.73rem;font-weight:700;white-space:nowrap}
+.badge.Standard{background:#e8f4fd;color:#1a6ea8}
+.badge.Premium{background:#fff7e6;color:#c27300}
+.badge.Executive{background:#f0fdf4;color:#166534}
+.badge.Active{background:#f0fdf4;color:#166534}
+.badge.Pending{background:#fef9c3;color:#854d0e}
+.badge.Suspended{background:#fef2f2;color:var(--danger)}
+
+.action-group{display:flex;gap:.35rem;flex-wrap:nowrap}
+.act-btn{
+  width:30px;height:30px;border-radius:6px;border:1.5px solid var(--border);
+  background:none;cursor:pointer;font-size:.85rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .18s;color:var(--muted);
+}
+.act-btn:hover{border-color:var(--navy);color:var(--navy);background:var(--off)}
+.act-btn.del:hover{border-color:var(--danger);color:var(--danger);background:#fef2f2}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.6rem 1.2rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2);transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-gold:hover{background:var(--gold2)}
+.btn-outline{background:transparent;color:var(--navy);border:2px solid var(--navy)}
+.btn-outline:hover{background:var(--navy);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#b52a1f}
+.btn-ghost{background:var(--off);color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--border);color:var(--navy)}
+.btn-sm{padding:.45rem .9rem;font-size:.8rem}
+
+/* ── TWO-COL LAYOUT ── */
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:1.5rem}
+
+/* ── CHART BARS (CSS only) ── */
+.chart-wrap{padding:1.5rem}
+.chart-bars{display:flex;align-items:flex-end;gap:.75rem;height:140px;margin-bottom:.75rem}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.bar{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));min-height:4px;transition:height .8s cubic-bezier(.34,1.56,.64,1)}
+.bar-label{font-size:.72rem;color:var(--muted);text-align:center}
+.bar-val{font-size:.72rem;font-weight:700;color:var(--navy)}
+.chart-legend{display:flex;gap:1.25rem;justify-content:center;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+
+/* ── RECENT ACTIVITY ── */
+.activity-list{padding:0 1.5rem 1rem}
+.activity-item{
+  display:flex;align-items:flex-start;gap:.85rem;
+  padding:.85rem 0;border-bottom:1px solid var(--border);
+}
+.activity-item:last-child{border-bottom:none}
+.act-icon{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+}
+.act-icon.join{background:#f0fdf4;color:var(--success)}
+.act-icon.edit{background:#eff6ff;color:#1d4ed8}
+.act-icon.del{background:#fef2f2;color:var(--danger)}
+.act-icon.claim{background:rgba(201,168,76,.12);color:#a07830}
+.act-body{flex:1}
+.act-body strong{font-size:.86rem;color:var(--navy);display:block}
+.act-body span{font-size:.78rem;color:var(--muted)}
+.act-time{font-size:.72rem;color:var(--muted);white-space:nowrap;margin-top:.1rem}
+
+/* ── MINI STAT ── */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;padding:1.25rem}
+.mini-stat{text-align:center;padding:1rem;background:var(--off);border-radius:10px}
+.mini-stat strong{font-family:'Playfair Display',serif;font-size:1.75rem;color:var(--navy);display:block}
+.mini-stat span{font-size:.75rem;color:var(--muted)}
+
+/* ── EXPORT CARDS ── */
+.export-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;padding:1.25rem}
+.exp-card{
+  border:1.5px solid var(--border);border-radius:10px;padding:1rem;
+  text-align:center;cursor:pointer;transition:all .2s;
+}
+.exp-card:hover{border-color:var(--gold);background:var(--gold-pale);transform:translateY(-2px)}
+.exp-card .ei{font-size:1.75rem;margin-bottom:.4rem}
+.exp-card strong{display:block;font-size:.83rem;color:var(--navy);font-weight:700}
+.exp-card span{font-size:.72rem;color:var(--muted)}
+
+/* ── MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(11,31,58,.55);backdrop-filter:blur(4px);
+  z-index:1000;align-items:center;justify-content:center;padding:1rem;
+}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);
+  width:100%;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal.sm{max-width:440px}
+.modal.md{max-width:640px}
+.modal.lg{max-width:800px}
+.modal-head{
+  padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:#fff;z-index:5;
+}
+.modal-head h3{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--navy)}
+.modal-close{background:none;border:none;font-size:1.2rem;color:var(--muted);cursor:pointer;padding:.25rem .5rem;border-radius:6px;transition:all .15s}
+.modal-close:hover{background:var(--off);color:var(--navy)}
+.modal-body{padding:1.5rem;flex:1}
+.modal-foot{
+  padding:1.1rem 1.5rem;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:.75rem;flex-wrap:wrap;
+  position:sticky;bottom:0;background:#fff;z-index:5;
+}
+.modal-tabs{display:flex;border-bottom:1px solid var(--border)}
+.mtab{padding:.8rem 1.25rem;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+.mtab:hover{color:var(--navy)}
+.mtab.active{color:var(--navy);border-bottom-color:var(--gold)}
+.mtab-pane{display:none}.mtab-pane.active{display:block}
+
+/* ── FORM ELEMENTS ── */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.85rem 1.1rem}
+.fg.one{grid-template-columns:1fr}
+.span2{grid-column:span 2}
+.fl{display:flex;flex-direction:column;gap:.35rem}
+.fl label{font-size:.8rem;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:.4rem}
+.lk{background:#f0f0f0;color:var(--muted);font-size:.68rem;padding:.1rem .4rem;border-radius:4px}
+input,select,textarea{
+  width:100%;padding:.7rem .95rem;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--navy);background:#fff;outline:none;transition:all .2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--navy3);box-shadow:0 0 0 3px rgba(26,58,107,.08)}
+input[readonly]{background:var(--off);color:var(--muted);cursor:not-allowed}
+textarea{resize:vertical;min-height:80px}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;
+  padding:.8rem 1.4rem;border-radius:10px;font-size:.88rem;font-weight:600;
+  background:var(--navy);color:#fff;box-shadow:var(--shadow-lg);
+  transform:translateY(100px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  display:flex;align-items:center;gap:.6rem;max-width:300px;border-left:4px solid var(--gold);
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.err{border-left-color:var(--danger)}
+#toast.ok{border-left-color:var(--success)}
+
+/* ── PAGINATION ── */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-top:1px solid var(--border);flex-wrap:wrap;gap:.75rem}
+.page-info{font-size:.82rem;color:var(--muted)}
+.page-btns{display:flex;gap:.35rem}
+.page-btn{width:32px;height:32px;border-radius:6px;border:1.5px solid var(--border);background:none;cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--muted)}
+.page-btn:hover,.page-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* ── SIG CANVAS ── */
+.sig-area{border:1.5px dashed var(--border);border-radius:8px;background:var(--off);margin-top:.5rem}
+canvas{max-width:100%;display:block;touch-action:none;cursor:crosshair}
+
+/* ── OVERLAY ── */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:299}
+.sb-overlay.show{display:block}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.two-col{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .tb-search{display:none}
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sb-close{display:block}
+  .main{margin-left:0}
+  .tb-hamburger{display:block}
+  .content{padding:1.1rem}
+  .stat-row{grid-template-columns:repeat(2,1fr);gap:.85rem}
+  table thead th:nth-child(n+5),table tbody td:nth-child(n+5){display:none}
+  .fg,.fg.one{grid-template-columns:1fr}
+  .span2{grid-column:span 1}
+  .export-grid{grid-template-columns:1fr 1fr}
+  .modal-foot{flex-direction:column-reverse}
+  .modal-foot .btn{width:100%;justify-content:center}
+}
+@media(max-width:480px){
+  .stat-row{grid-template-columns:1fr}
+  .panel-head{flex-direction:column;align-items:flex-start}
+  .export-grid{grid-template-columns:1fr}
+  table thead th:nth-child(n+4),table tbody td:nth-child(n+4){display:none}
+}
+
+.badge.role-user {
+  background: var(--off);
+  color: var(--navy);
+  font-weight: 600;
+  padding: .25rem .6rem;
+  border-radius: 8px;
+}
+
+.badge.role-agent {
+  background: var(--gold-pale);
+  color: var(--gold);
+  font-weight: 600;
+  padding: .25rem .6rem;
+  border-radius: 8px;
+}
+
+.badge.role-admin {
+  background: var(--navy3);
+  color: #fff;
+  font-weight: 600;
+  padding: .25rem .6rem;
+  border-radius: 8px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSb()"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo"></div>
+    <div class="sb-title">MANGINET<br>LIFE</div>
+    <button class="sb-close" onclick="closeSb()">✕</button>
+  </div>
+  <div class="sb-user">
+    <div class="sb-avatar">SA</div>
+    <div class="sb-user-info">
+      <strong>System Admin</strong>
+      <span>Administrator</span>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section-label">Main Menu</div>
+    <button class="nav-item active" onclick="gotoSection('overview',this)"><span class="ni">📊</span>Dashboard<span class="nav-badge">3</span></button>
+    <button class="nav-item" onclick="gotoSection('members',this)"><span class="ni">👥</span>All Members</button>
+    <button class="nav-item" onclick="gotoSection('search',this)"><span class="ni">🔍</span>Search Members</button>
+    <div class="sb-section-label">Reports</div>
+    <button class="nav-item" onclick="gotoSection('export',this)"><span class="ni">⬇</span>Export Data</button>
+    <button class="nav-item" onclick="gotoSection('activity',this)"><span class="ni">📋</span>Activity Log</button>
+  </nav>
+  <div class="sb-footer">
+    <button class="btn-logout" onclick="showToast('Logging out…','ok');setTimeout(()=>window.location.href='index.html',1200)">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="tb-hamburger" onclick="openSb()">☰</button>
+    <div class="tb-title" id="tb-title">Dashboard</div>
+    <div class="tb-search">
+      <span class="tb-search-icon">🔍</span>
+      <input type="text" placeholder="Quick search members…" oninput="quickSearch(this.value)">
+    </div>
+    <div class="tb-actions">
+      <div class="tb-notif" title="Notifications">🔔<div class="notif-dot"></div></div>
+      <button class="btn btn-gold btn-sm" onclick="openModal('modal-add')">+ Add Member</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ═══ OVERVIEW ═══ -->
+    <div id="sec-overview" class="section active">
+
+      <!-- STATS -->
+<div class="stat-row">
+  <div class="stat-card c1">
+    <div class="stat-icon">👥</div>
+    <div class="stat-info">
+      <label>Total Members</label>
+      <strong id="s-total">0</strong>
+      <span id="s-total-sub">—</span>
+    </div>
+  </div>
+
+  <div class="stat-card c2">
+  <div class="stat-icon">📦</div>
+  <div class="stat-info">
+    <label>All Plans</label>
+    <strong id="s-plans">0</strong>
+    <span id="s-plans-sub">—</span>
+  </div>
+</div>
+
+  <div class="stat-card c3">
+    <div class="stat-icon">✅</div>
+    <div class="stat-info">
+      <label>Active Policies</label>
+      <strong id="s-active">0</strong>
+      <span id="s-active-sub">—</span>
+    </div>
+  </div>
+
+  <div class="stat-card c4">
+    <div class="stat-icon">👨‍👩‍👧‍👦</div>
+    <div class="stat-info">
+      <label>Extended Members</label>
+      <strong id="s-ext">0</strong>
+      <span id="s-ext-sub">—</span>
+    </div>
+  </div>
+</div>
+
+  <div class="two-col">
+  <!-- CHART -->
+  <div class="panel" style="display:none">
+    <div class="panel-head">
+      <div class="panel-title">Registrations – 2026</div>
+      <div class="panel-actions">
+        <span style="font-size:.8rem;color:var(--muted)">Monthly overview</span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-bars" id="chartBars"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Registrations</div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<!-- RIGHT COLUMN -->
+<div style="display:flex;flex-direction:column;gap:1.25rem">
+  <!-- Plan Distribution -->
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">Plan Distribution</div></div>
+    <div class="mini-stats">
+      <div class="mini-stat"><strong id="pd-standard">1</strong><span>Standard</span></div>
+      <div class="mini-stat"><strong id="pd-premium">1</strong><span>Premium</span></div>
+      <div class="mini-stat" style="grid-column:span 2"><strong id="pd-exec">0</strong><span>Executive</span></div>
+    </div>
+  </div>
+
+  <!-- Quick Export -->
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">Quick Export</div></div>
+    <div class="export-grid">
+      <div class="exp-card" onclick="exportData('pdf')"><div class="ei">📄</div><strong>PDF</strong><span>Print report</span></div>
+      <div class="exp-card" onclick="exportData('csv')"><div class="ei">📊</div><strong>CSV</strong><span>Spreadsheet</span></div>
+      <div class="exp-card" onclick="exportData('word')"><div class="ei">📝</div><strong>Word</strong><span>Document</span></div>
+      <div class="exp-card" onclick="exportData('json')"><div class="ei">🗄</div><strong>JSON</strong><span>Raw data</span></div>
+    </div>
+  </div>
+
+  <!-- Recent Registrations (moved here into Dashboard) -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Recent Registrations</div>
+      <button class="btn btn-ghost btn-sm"
+        onclick="gotoSection('members',document.querySelectorAll('.nav-item')[1])">
+        View All →
+      </button>
+    </div>
+    <div class="act-list" id="recent-list"></div>
+  </div>
+</div>
+</div> <!-- end of sec-overview -->
+
+<!-- ═══ ALL MEMBERS ═══ -->
+<div id="sec-members" class="section" style="display:none">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">All Members</div>
+      <div class="panel-actions">
+        <button class="btn btn-gold btn-sm" onclick="openModal('modal-add')">+ Add Member</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportData('csv')">⬇ Export</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-bar">
+        <span class="si">🔍</span>
+        <input type="text" id="member-search" placeholder="Search by name, ID, email, contact…" oninput="filterMembers(this.value)">
+      </div>
+      <select class="filter-select" id="plan-filter" onchange="filterMembers(document.getElementById('member-search').value)">
+        <option value="">All Plans</option>
+        <option>Standard</option><option>Premium</option><option>Executive</option>
+      </select>
+      <select class="filter-select" id="status-filter" onchange="filterMembers(document.getElementById('member-search').value)">
+        <option value="">All Status</option>
+        <option>Active</option><option>Pending</option><option>Suspended</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table id="members-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Member</th><th>ID Number</th><th>Contact</th>
+            <th>Plan</th><th>Status</th><th>Start Date</th><th>Ext.</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="members-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <div class="page-info" id="page-info">Showing 1–8 of 8 members</div>
+      <div class="page-btns">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- ═══ SEARCH ═══ -->
+    <div id="sec-search" class="section" style="display:none">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Search Members</div></div>
+        <div class="search-wrap">
+          <div class="search-bar" style="max-width:100%">
+            <span class="si">🔍</span>
+            <input type="text" id="global-search" placeholder="Search by name, ID number, email address, or contact number…" oninput="globalSearch(this.value)">
+          </div>
+        </div>
+        <div id="search-results" style="padding:1rem 1.5rem;min-height:200px">
+          <div style="text-align:center;color:var(--muted);padding:3rem;font-size:.9rem">Start typing to search members…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ EXPORT ═══ -->
+    <div id="sec-export" class="section" style="display:none">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Export Member Data</div></div>
+        <div style="padding:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem">
+          <div class="exp-card" style="padding:2rem" onclick="exportData('pdf')">
+            <div class="ei" style="font-size:3rem">📄</div>
+            <strong style="font-size:1rem;margin:.5rem 0 .35rem;display:block">PDF Report</strong>
+            <span>Full formatted report for printing</span>
+            <button class="btn btn-navy btn-sm" style="margin-top:1rem;width:100%;justify-content:center">Download PDF</button>
+          </div>
+          <div class="exp-card" style="padding:2rem" onclick="exportData('csv')">
+            <div class="ei" style="font-size:3rem">📊</div>
+            <strong style="font-size:1rem;margin:.5rem 0 .35rem;display:block">CSV / Excel</strong>
+            <span>Spreadsheet for data analysis</span>
+            <button class="btn btn-navy btn-sm" style="margin-top:1rem;width:100%;justify-content:center">Download CSV</button>
+          </div>
+          <div class="exp-card" style="padding:2rem" onclick="exportData('word')">
+            <div class="ei" style="font-size:3rem">📝</div>
+            <strong style="font-size:1rem;margin:.5rem 0 .35rem;display:block">Word Document</strong>
+            <span>Formatted .doc for editing</span>
+            <button class="btn btn-navy btn-sm" style="margin-top:1rem;width:100%;justify-content:center">Download Word</button>
+          </div>
+          <div class="exp-card" style="padding:2rem" onclick="exportData('json')">
+            <div class="ei" style="font-size:3rem">🗄</div>
+            <strong style="font-size:1rem;margin:.5rem 0 .35rem;display:block">JSON Backup</strong>
+            <span>Raw data for system integration</span>
+            <button class="btn btn-navy btn-sm" style="margin-top:1rem;width:100%;justify-content:center">Download JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ACTIVITY ═══ -->
+    <div id="sec-activity" class="section" style="display:none">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Activity Log</div></div>
+        <div class="activity-list" id="full-activity"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ════════════════════════════════════
+     MODAL: EDIT / VIEW MEMBER
+════════════════════════════════════ -->
+<!-- MODAL: EDIT MEMBER -->
+<div class="modal-overlay" id="modal-member" onclick="closeModalClick(event,'modal-member')">
+  <div class="modal lg">
+    <div class="modal-head">
+      <h3 id="modal-member-title">Edit Member</h3>
+      <button class="modal-close" onclick="closeModal('modal-member')">✕</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- Tabs -->
+      <div class="modal-tabs">
+        <button class="mtab active" onclick="switchTab('mt','details',this)">Details</button>
+        <button class="mtab" onclick="switchTab('mt','extended',this)">Extended</button>
+        <button class="mtab" onclick="switchTab('mt','beneficiary',this)">Beneficiary</button>
+        <button class="mtab" onclick="switchTab('mt','declaration',this)">Declaration</button>
+        <button class="mtab" onclick="switchTab('mt','office',this)">Office</button>
+      </div>
+
+      <!-- DETAILS -->
+      <div class="mtab-pane active" id="mt-details">
+        <div class="fg">
+          <div class="fl span2"><label>Full Name</label><input type="text" id="e-fullname" placeholder="Full names as per ID"></div>
+          <div class="fl"><label>ID Number <span class="lk">Locked</span></label><input type="text" id="e-id" readonly></div>
+          <div class="fl"><label>Date of Birth</label><input type="date" id="e-dob"></div>
+          <div class="fl"><label>Gender</label>
+            <select id="e-gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+          </div>
+          <div class="fl"><label>Marital Status</label>
+            <select id="e-marital"><option value="">Select status</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select>
+          </div>
+          <div class="fl"><label>Contact Number</label><input type="tel" id="e-phone" placeholder="+27 XX XXX XXXX"></div>
+          <div class="fl"><label>Email Address</label><input type="email" id="e-email" placeholder="email@domain.com"></div>
+          <div class="fl span2"><label>Residential Address</label><input type="text" id="e-address" placeholder="Street, Suburb, City, Postal Code"></div>
+          <div class="fl span2"><label>Postal Address</label><input type="text" id="e-postal" placeholder="Leave blank if same as above"></div>
+          <div class="fl"><label>Coverage Plan</label>
+            <select id="e-plan"><option value="">Select Plan</option><option>Standard</option><option>Premium</option><option>Executive</option></select>
+          </div>
+          <div class="fl"><label>Cover Start Date</label><input type="date" id="e-startdate"></div>
+          <div class="fl"><label>Premium Pay Day</label><input type="number" id="e-payday" min="1" max="31" placeholder="e.g. 25"></div>
+          <div class="fl"><label>Status</label>
+            <select id="e-status"><option>Active</option><option>Pending</option><option>Suspended</option></select>
+          </div>
+          <div class="fl"><label>User Role</label>
+            <select id="e-role"><option value="user">User</option><option value="agent">Agent</option><option value="admin">Administrator</option></select>
+          </div>
+          <div class="fl"><label>Reset Password</label><input type="text" id="e-password" placeholder="Leave blank to keep"></div>
+        </div>
+      </div>
+
+      <!-- EXTENDED -->
+      <div class="mtab-pane" id="mt-extended">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <span style="font-size:.85rem;color:var(--muted)">Max 13 members</span>
+          <button class="btn btn-gold btn-sm" onclick="addEditExtRow()">+ Add Member</button>
+        </div>
+        <div class="ext-header">
+       <!--   <span>Full Name</span><span>ID Number</span><span>Date of Birth</span><span>Gender</span><span>Relationship</span><span></span>-->
+        </div>
+        <div id="edit-ext-rows"></div>
+      </div>
+
+      <!-- BENEFICIARY -->
+      <div class="mtab-pane" id="mt-beneficiary">
+        <div class="fg">
+          <div class="fl"><label>Full Name</label><input type="text" id="eb-name" placeholder="Beneficiary full name"></div>
+          <div class="fl"><label>ID Number</label><input type="text" id="eb-id" maxlength="13" placeholder="13-digit SA ID"></div>
+          <div class="fl"><label>Relationship</label><input type="text" id="eb-rel" placeholder="e.g. Spouse, Son, Daughter"></div>
+          <div class="fl"><label>Contact Number</label><input type="tel" id="eb-phone" placeholder="+27 XX XXX XXXX"></div>
+          <div class="fl span2"><label>Email Address</label><input type="email" id="eb-email" placeholder="beneficiary@email.com"></div>
+        </div>
+      </div>
+
+      <!-- DECLARATION -->
+      <div class="mtab-pane" id="mt-declaration">
+        <div class="decl-box">
+      <!--    I, <input type="text" id="ed-name" placeholder="Your full name" style="border:none;border-bottom:1px solid var(--border);background:transparent;font-weight:600;font-family:'Playfair Display',serif;font-size:1rem;width:220px;outline:none;">, confirm that the information provided is true and accurate.
+        </div>
+        <div class="sig-wrap">
+          <div class="sig-tabs">
+            <button type="button" class="sig-tab active" onclick="setSigMode('draw',this)">✍ Draw Signature</button>
+            <button type="button" class="sig-tab" onclick="setSigMode('initials',this)">Aa Use Initials</button>
+          </div>
+          <div class="sig-body" id="sigDrawWrap">
+            <canvas id="ed-sigCanvas" width="600" height="120" style="border:1px solid var(--border);background:#fff"></canvas>
+            <button type="button" class="btn-sm" onclick="clearCanvas('ed-sigCanvas')">Clear</button>
+          </div>
+          <div class="sig-body" id="sigInitialsWrap" style="display:none">
+            <input type="text" id="ed-initialsInput" placeholder="e.g. T.M." maxlength="8" oninput="drawInitials('ed-initialsInput','ed-initialsCanvas')" style="max-width:220px;font-family:'Playfair Display',serif;font-size:1.5rem;letter-spacing:.12em;font-style:italic">
+            <canvas id="ed-initialsCanvas" width="300" height="100" style="margin-top:.75rem;border:1px solid var(--border);background:#fff"></canvas>
+          </div>
+        </div>
+        <div class="fg" style="margin-top:1rem">
+          <div><label>Date</label><input type="date" id="ed-decldate"></div> -->
+        </div>
+      </div>
+
+      <!-- OFFICE -->
+      <div class="mtab-pane" id="mt-office">
+        <div class="fg">
+          <div class="fl"><label>Agent Name</label><input type="text" id="eo-agent" placeholder="Agent full name"></div>
+          <div class="fl"><label>Agent Code</label><input type="text" id="eo-code" placeholder="e.g. MGL-0042"></div>
+          <div class="fl"><label>Policy Number</label><input type="text" id="eo-policy" placeholder="Policy number"></div>
+          <div class="fl"><label>Date Captured</label><input type="date" id="eo-date"></div>
+          <div class="fl span2"><label>Office Notes</label><textarea id="eo-notes" placeholder="Internal notes"></textarea></div>
+        </div>
+        <div class="sig-wrap" style="margin-top:.5rem">
+          <div class="sig-tabs">
+            <button type="button" class="sig-tab active" onclick="setOfficeSigMode('draw',this)">✍ Draw</button>
+            <button type="button" class="sig-tab" onclick="setOfficeSigMode('initials',this)">Aa Initials</button>
+          </div>
+          <div class="sig-body" id="officeDrawWrap">
+            <canvas id="officeCanvas" width="400" height="100" style="border:1px solid var(--border);background:#fff"></canvas>
+            <div class="sig-controls"><button type="button" class="btn-sm" onclick="clearCanvas('officeCanvas')">Clear</button></div>
+          </div>
+          <div class="sig-body" id="officeInitialsWrap" style="display:none">
+            <input type="text" id="officeInitialsInput" placeholder="Initials" maxlength="8" 
+                   oninput="drawInitials('officeInitialsInput','officeInitialsCanvas')" 
+                   style="max-width:180px;font-family:'Playfair Display',serif;font-size:1.25rem;font-style:italic">
+            <canvas id="officeInitialsCanvas" width="220" height="80" style="margin-top:.5rem;border:1px solid var(--border);background:#fff"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" onclick="promptDelete(editingId)">🗑 Delete</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-member')">Cancel</button>
+      <button id="save-btn" class="btn btn-navy" onclick="saveMember()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD MEMBER -->
+<div class="modal-overlay" id="modal-add" onclick="closeModalClick(event,'modal-add')">
+  <div class="modal lg">
+    <div class="modal-head">
+      <h3>Add New Member</h3>
+      <button class="modal-close" onclick="closeModal('modal-add')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Primary Member -->
+      <div class="fg">
+        <div class="fl span2"><label>Full Name *</label><input type="text" id="a-fullname" placeholder="Full names as per South African ID"></div>
+        <div class="fl"><label>ID Number *</label><input type="text" id="a-id" placeholder="13-digit ID number" maxlength="13"></div>
+        <div class="fl"><label>Date of Birth *</label><input type="date" id="a-dob"></div>
+        <div class="fl"><label>Gender *</label><select id="a-gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="fl"><label>Marital Status</label><select id="a-marital"><option value="">Select status</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></div>
+        <div class="fl"><label>Contact Number *</label><input type="tel" id="a-phone" placeholder="+27 XX XXX XXXX"></div>
+        <div class="fl"><label>Email Address *</label><input type="email" id="a-email" placeholder="email@domain.com"></div>
+        <div class="fl span2"><label>Residential Address *</label><input type="text" id="a-address" placeholder="Street, Suburb, City, Postal Code"></div>
+        <div class="fl span2"><label>Postal Address</label><input type="text" id="a-postal" placeholder="Leave blank if same as above"></div>
+        <div class="fl"><label>Coverage Plan *</label><select id="a-plan"><option value="">Select Plan</option><option>Standard</option><option>Premium</option><option>Executive</option></select></div>
+        <div class="fl"><label>Cover Start Date *</label><input type="date" id="a-startdate"></div>
+        <div class="fl"><label>Premium Pay Day</label><input type="number" id="a-payday" min="1" max="31" placeholder="e.g. 25"></div>
+        <div class="fl"><label>Status</label><select id="a-status"><option>Active</option><option>Pending</option><option>Suspended</option></select></div>
+      </div>
+
+      <!-- Extended Members -->
+      <h4 style="margin-top:1rem">Extended Members</h4>
+      <div class="ext-header">
+        <span>Full Name</span><span>ID Number</span><span>Date of Birth</span><span>Gender</span><span>Relationship</span><span></span>
+      </div>
+      <div id="add-ext-rows"></div>
+      <button type="button" class="btn btn-gold btn-sm" onclick="addExtRow()">+ Add Extended Member</button>
+
+      <!-- Beneficiary -->
+      <h4 style="margin-top:1rem">Beneficiary</h4>
+      <div class="fg">
+        <div class="fl"><label>Full Name *</label><input type="text" id="ab-name" placeholder="Beneficiary full name"></div>
+        <div class="fl"><label>ID Number *</label><input type="text" id="ab-id" maxlength="13" placeholder="13-digit SA ID"></div>
+        <div class="fl"><label>Relationship *</label><input type="text" id="ab-rel" placeholder="e.g. Spouse, Son, Daughter"></div>
+        <div class="fl"><label>Contact Number *</label><input type="tel" id="ab-phone" placeholder="+27 XX XXX XXXX"></div>
+        <div class="fl span2"><label>Email Address</label><input type="email" id="ab-email" placeholder="beneficiary@email.com"></div>
+      </div>
+
+      <!-- Declaration -->
+      <h4 style="margin-top:1rem">Declaration & Signature</h4>
+      <div class="decl-box">
+        I, <input type="text" id="a-declname" placeholder="Your full name" style="border:none;border-bottom:1px solid var(--border);background:transparent;font-weight:600;font-family:'Playfair Display',serif;font-size:1rem;width:220px;outline:none;">, confirm that the information provided is true and accurate.
+        I understand and agree to the terms and conditions of the manginet life Burial  Schema.
+      </div><br>
+      <div class="sig-wrap">
+        <div class="sig-tabs">
+          <button type="button" class="sig-tab active" onclick="setSigMode('draw',this)">✍ Draw Signature</button>
+          <button type="button" class="sig-tab" onclick="setSigMode('initials',this)">Aa Use Initials</button>
+        </div>
+        <div class="sig-body" id="sigDrawWrap">
+          <p style="font-size:.8rem;color:var(--muted)">Draw signature below:</p>
+          <canvas id="a-sigCanvas" width="600" height="120" style="border:1px solid var(--border);background:#fff"></canvas>
+          <div class="sig-controls"><button type="button" class="btn-sm" onclick="clearCanvas('a-sigCanvas')">Clear</button></div>
+        </div>
+        <div class="sig-body" id="sigInitialsWrap" style="display:none">
+          <p style="font-size:.8rem;color:var(--muted)">Type initials below:</p>
+          <input type="text" id="a-initialsInput" placeholder="e.g. T.M." maxlength="8" oninput="drawInitials('a-initialsInput','a-initialsCanvas')" style="max-width:220px;font-family:'Playfair Display',serif;font-size:1.5rem;letter-spacing:.12em;font-style:italic">
+          <canvas id="a-initialsCanvas" width="300" height="100" style="margin-top:.75rem;border:1px solid var(--border);background:#fff"></canvas>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:1.25rem">
+        <div><label>Date</label><input type="date" id="a-decldate"></div>
+      </div>
+
+      <!-- Office Use -->
+      <h4 style="margin-top:1rem">Office Use</h4>
+      <div class="fg">
+        <div class="fl"><label>Agent Name</label><input type="text" id="ao-agent" placeholder="Agent full name"></div>
+        <div class="fl"><label>Agent Code</label><input type="text" id="ao-code" placeholder="e.g. MGL-0042"></div>
+        <div class="fl"><label>Date Captured</label><input type="date" id="ao-date"></div>
+        <div class="fl span2"><label>Office Notes</label><textarea id="ao-notes" placeholder="Internal notes"></textarea></div>
+      </div>
+      <div class="sig-wrap" style="margin-top:.5rem">
+        <div class="sig-tabs">
+          <button type="button" class="sig-tab active" onclick="setOfficeSigMode('draw',this)">✍ Draw</button>
+          <button type="button" class="sig-tab" onclick="setOfficeSigMode('initials',this)">Aa Initials</button>
+        </div>
+        <div class="sig-body" id="officeDrawWrap">
+          <canvas id="officeCanvas" width="400" height="100" style="border:1px solid var(--border);background:#fff"></canvas>
+          <div class="sig-controls"><button type="button" class="btn-sm" onclick="clearCanvas('officeCanvas')">Clear</button></div>
+        </div>
+        <div class="sig-body" id="officeInitialsWrap" style="display:none">
+          <input type="text" id="officeInitialsInput" placeholder="Initials" maxlength="8" oninput="drawInitials('officeInitialsInput','officeInitialsCanvas')" style="max-width:180px;font-family:'Playfair Display',serif;font-size:1.25rem;font-style:italic">
+          <canvas id="officeInitialsCanvas" width="220" height="80" style="margin-top:.5rem;border:1px solid var(--border);background:#fff"></canvas>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-add')">Cancel</button>
+      <button class="btn btn-navy" onclick="addMember()">Add Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRM DELETE -->
+<div class="modal-overlay" id="modal-delete" onclick="closeModalClick(event,'modal-delete')">
+  <div class="modal sm">
+    <div class="modal-head">
+      <h3>Confirm Delete</h3>
+      <button class="modal-close" onclick="closeModal('modal-delete')">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:2rem">
+      <div style="font-size:3rem;margin-bottom:1rem">⚠️</div>
+      <p style="font-size:.95rem;color:var(--navy);font-weight:600;margin-bottom:.5rem">Delete this member?</p>
+      <p style="font-size:.85rem;color:var(--muted)">This will permanently remove <strong id="del-name">the member</strong> and all their records. This cannot be undone.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-delete')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+
+// Initialize drawing on a canvas (mouse + touch)
+function initSignatureCanvas(canvasId){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+
+  function start(e){
+    drawing = true;
+    ctx.beginPath();
+    ctx.moveTo(e.offsetX || e.touches[0].clientX - canvas.offsetLeft,
+               e.offsetY || e.touches[0].clientY - canvas.offsetTop);
+  }
+  function draw(e){
+    if(!drawing) return;
+    const x = e.offsetX || e.touches[0].clientX - canvas.offsetLeft;
+    const y = e.offsetY || e.touches[0].clientY - canvas.offsetTop;
+    ctx.lineTo(x,y);
+    ctx.stroke();
+  }
+  function stop(){ drawing = false; }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stop);
+  canvas.addEventListener('mouseleave', stop);
+
+  canvas.addEventListener('touchstart', start);
+  canvas.addEventListener('touchmove', draw);
+  canvas.addEventListener('touchend', stop);
+}
+
+// Clear a canvas
+function clearCanvas(id){
+  const canvas = document.getElementById(id);
+  if(canvas){
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+// Render initials into a canvas
+function drawInitials(inputId, canvasId){
+  const val = document.getElementById(inputId).value;
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.font = "italic 36px 'Playfair Display', serif";
+  ctx.fillText(val, 20, 60);
+}
+
+function setSigMode(mode,btn){
+  // toggle tabs for Declaration signature
+  document.querySelectorAll('#mt-declaration .sig-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ed-sigCanvas').style.display = (mode==='draw'?'block':'none');
+  document.getElementById('initialsInput').style.display = (mode==='initials'?'block':'none');
+  document.getElementById('initialsCanvas').style.display = (mode==='initials'?'block':'none');
+}
+
+function setOfficeSigMode(mode,btn){
+  // toggle tabs for Office signature
+  document.querySelectorAll('#mt-office .sig-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('officeCanvas').style.display = (mode==='draw'?'block':'none');
+  document.getElementById('officeInitialsInput').style.display = (mode==='initials'?'block':'none');
+  document.getElementById('officeInitialsCanvas').style.display = (mode==='initials'?'block':'none');
+}
+
+  // ══ STATS RENDER ══
+function renderStats(){
+  const total = MEMBERS.length;
+  const plansCount = MEMBERS.filter(m=>['Standard','Premium','Executive'].includes(m.plan)).length;
+  const activeCount = MEMBERS.filter(m=>m.status==='Active').length;
+  const extCount = MEMBERS.reduce((sum,m)=>sum+(m.extendedMembers?m.extendedMembers.length:0),0);
+
+  // Update values
+  document.getElementById('s-total').textContent  = total;
+  document.getElementById('s-plans').textContent  = plansCount;
+  document.getElementById('s-active').textContent = activeCount;
+  document.getElementById('s-ext').textContent    = extCount;
+
+  // Update sub labels
+  document.getElementById('s-total-sub').textContent = total ? `↑ ${total} registered` : '—';
+  document.getElementById('s-plans-sub').textContent = total ? `${(plansCount/total*100).toFixed(1)}% have plans` : '—';
+  document.getElementById('s-active-sub').textContent= total ? `${(activeCount/total*100).toFixed(1)}% active rate` : '—';
+  document.getElementById('s-ext-sub').textContent   = total ? `Avg ${(extCount/total).toFixed(1)} per policy` : '—';
+}
+
+  function renderDashboard(){
+  const total = MEMBERS.length;
+  const execCount = MEMBERS.filter(m=>m.plan==='Executive').length;
+  const activeCount = MEMBERS.filter(m=>m.status==='Active').length;
+  const extCount = MEMBERS.reduce((sum,m)=>sum+(m.extendedMembers?m.extendedMembers.length:0),0);
+
+  // Update cards
+  document.getElementById('card-total').textContent = total;
+  document.getElementById('card-exec').textContent = execCount;
+  document.getElementById('card-active').textContent = activeCount;
+  document.getElementById('card-ext').textContent = extCount;
+
+  // Optional percentages
+  document.getElementById('card-exec-sub').textContent = total ? ((execCount/total*100).toFixed(1)+'% of total') : '—';
+  document.getElementById('card-active-sub').textContent = total ? ((activeCount/total*100).toFixed(1)+'% active rate') : '—';
+  document.getElementById('card-ext-sub').textContent = total ? ('Average '+(extCount/total).toFixed(1)+' per policy') : '—';
+}
+
+  // ══ MEMBERS TABLE RENDER ══
+function renderMembersTable(list){
+  const wrap = document.getElementById('members-table');
+  if(!wrap) return; // make sure container exists
+
+  if(!list.length){
+    wrap.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted)">No members found</div>';
+    return;
+  }
+
+  wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.86rem">
+    <thead>
+      <tr style="background:var(--navy);color:#fff">
+        <th style="padding:.8rem 1rem">Name</th>
+        <th style="padding:.8rem 1rem">ID</th>
+        <th style="padding:.8rem 1rem">Contact</th>
+        <th style="padding:.8rem 1rem">Plan</th>
+        <th style="padding:.8rem 1rem">Status</th>
+        <th style="padding:.8rem 1rem"></th>
+      </tr>
+    </thead>
+    <tbody>
+      ${list.map(m=>`
+        <tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:.8rem 1rem"><strong>${m.fullname}</strong><br><span style="font-size:.75rem;color:var(--muted)">${m.email}</span></td>
+          <td style="padding:.8rem 1rem;font-family:monospace">${m.idNumber}</td>
+          <td style="padding:.8rem 1rem">${m.phone}</td>
+          <td style="padding:.8rem 1rem"><span class="badge ${m.plan}">${m.plan}</span></td>
+          <td style="padding:.8rem 1rem"><span class="badge ${m.status}">${m.status}</span></td>
+          <td style="padding:.8rem 1rem">
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${m.id}')">✏ Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="promptDelete('${m.id}')">🗑 Delete</button>
+          </td>
+        </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+  // When the page loads, render the dummy members
+document.addEventListener('DOMContentLoaded', () => {
+  renderMembersTable(MEMBERS);
+renderStats();
+//renderRegistrationsChart();
+renderPlanDistribution();
+renderFullActivity();
+renderRecent(); // if you added the recent registrations panel
+
+});
+
+// ══ GLOBALS ══
+let MEMBERS = [
+  {
+    id: "M001",
+    fullname: "John Doe",
+    idNumber: "9001011234567",
+    dob: "1990-01-01",
+    gender: "Male",
+    marital: "Single",
+    phone: "0821234567",
+    email: "john@example.com",
+    address: "123 Main Street",
+    postal: "4567",
+    plan: "Standard",
+    startDate: "2026-01-01",
+    payDay: "5",
+    status: "Active",
+    role: "user",
+    password: "pass123",
+    extendedMembers: [
+      { fullname: "Jane Doe", idNumber: "9902027654321", dob: "1999-02-02", gender: "Female", relationship: "Sister" }
+    ],
+    beneficiary: { fullname: "Mary Doe", idNumber: "8505051111111", relationship: "Mother", phone: "0837654321", email: "mary@example.com" },
+    officeUse: { agent: "Agent X", code: "AGX001", policy: "POL123", date: "2024-01-02", notes: "First policy" },
+    signature: "—",
+    registeredAt: "2026-01-01"
+  },
+  {
+    id: "M002",
+    fullname: "Alice Smith",
+    idNumber: "9203039876543",
+    dob: "1992-03-03",
+    gender: "Female",
+    marital: "Married",
+    phone: "0849876543",
+    email: "alice@example.com",
+    address: "456 Oak Avenue",
+    postal: "7890",
+    plan: "Premium",
+    startDate: "2024-02-01",
+    payDay: "15",
+    status: "Active",
+    role: "agent",
+    password: "pass123",
+    extendedMembers: [],
+    beneficiary: { fullname: "Bob Smith", idNumber: "8808082222222", relationship: "Husband", phone: "0822222222", email: "bob@example.com" },
+    officeUse: { agent: "Agent Y", code: "AGY002", policy: "POL456", date: "2024-02-02", notes: "Premium cover" },
+    signature: "—",
+    registeredAt: "2024-02-01"
+  }
+];
+
+function renderRecent(){
+  const container = document.getElementById('recent-list');
+  if(!container) return;
+
+  if(!MEMBERS.length){
+    container.innerHTML = '<div style="padding:1rem;color:var(--muted);text-align:center">No recent registrations</div>';
+    return;
+  }
+
+  const recent = [...MEMBERS]
+    .filter(m => m.registeredAt) // only those with a date
+    .sort((a,b)=>new Date(b.registeredAt)-new Date(a.registeredAt))
+    .slice(0,5);
+
+  container.innerHTML = recent.map(m=>`
+    <div class="activity-item">
+      <div class="act-icon join">${m.gender==='Female'?'👩':'👨'}</div>
+      <div class="act-body">
+        <strong>${m.fullname}</strong>
+        <span>${m.email} · ${m.phone}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
+        <span class="badge ${m.plan}">${m.plan}</span>
+        <button class="act-btn edit" onclick="openEditModal('${m.id}')" title="Edit">✏</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══ ACTIVITY ══
+function renderFullActivity(){
+  document.getElementById('full-activity').innerHTML=ACTIVITY.map(a=>`
+    <div class="activity-item">
+      <div class="act-icon ${a.type}">${{join:'➕',edit:'✏',del:'🗑',claim:'⚡'}[a.type]}</div>
+      <div class="act-body"><strong>${a.text}</strong><span>${a.sub}</span></div>
+      <div class="act-time">${a.time}</div>
+    </div>`).join('');
+}
+
+let ACTIVITY = MEMBERS.map(m => ({
+  type: 'join',
+  text: `Registered: ${m.fullname}`,
+  sub: `Plan: ${m.plan}`,
+  time: m.registeredAt || new Date().toLocaleString('en-ZA')
+}));
+
+// ══ NAVIGATION ══
+function gotoSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+  document.getElementById('sec-'+id).style.display='';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+
+  const titles = {
+    overview:'Dashboard',
+    members:'All Members',
+    search:'Search Members',
+    export:'Export Data',
+    activity:'Activity Log'
+  };
+  document.getElementById('tb-title').textContent = titles[id] || id;
+  closeSb();
+
+  if(id==='overview'){
+    renderStats();
+    renderDashboard();
+    renderPlanDistribution();
+    renderFullActivity();
+    renderRecent();          // ✅ make sure this runs
+    //renderRegistrationsChart();
+  }
+}
+
+// ══ SEARCH & FILTER ══
+function filterMembers(q){
+  const plan=document.getElementById('plan-filter').value;
+  const status=document.getElementById('status-filter').value;
+  const filtered=MEMBERS.filter(m=>{
+    const sq=q.toLowerCase();
+    const match=!q||m.fullname.toLowerCase().includes(sq)||m.idNumber.includes(sq)||m.email.toLowerCase().includes(sq)||m.phone.replace(/\s/g,'').includes(sq.replace(/\s/g,''));
+    const pmatch=!plan||m.plan===plan;
+    const smatch=!status||m.status===status;
+    return match&&pmatch&&smatch;
+  });
+  renderMembersTable(filtered);
+}
+
+function globalSearch(q){
+  const wrap=document.getElementById('search-results');
+  if(!q){wrap.innerHTML='<div style="text-align:center;color:var(--muted);padding:3rem;font-size:.9rem">Start typing to search members…</div>';return;}
+  const results=MEMBERS.filter(m=>{
+    const sq=q.toLowerCase();
+    return m.fullname.toLowerCase().includes(sq)||m.idNumber.includes(sq)||m.email.toLowerCase().includes(sq)||m.phone.replace(/\s/g,'').includes(sq.replace(/\s/g,''));
+  });
+  if(!results.length){wrap.innerHTML='<div style="text-align:center;color:var(--muted);padding:3rem">No members found for "<strong>'+q+'</strong>"</div>';return;}
+  wrap.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:.86rem">
+    <thead><tr style="background:var(--navy);color:#fff"><th style="padding:.8rem 1rem">Name</th><th style="padding:.8rem 1rem">ID</th><th style="padding:.8rem 1rem">Contact</th><th style="padding:.8rem 1rem">Plan</th><th style="padding:.8rem 1rem">Status</th><th style="padding:.8rem 1rem"></th></tr></thead>
+    <tbody>${results.map(m=>`<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:.8rem 1rem"><strong>${hl(m.fullname,q)}</strong><br><span style="font-size:.75rem;color:var(--muted)">${hl(m.email,q)}</span></td>
+      <td style="padding:.8rem 1rem;font-family:monospace;font-size:.82rem">${hl(m.idNumber,q)}</td>
+      <td style="padding:.8rem 1rem">${hl(m.phone,q)}</td>
+      <td style="padding:.8rem 1rem"><span class="badge ${m.plan}">${m.plan}</span></td>
+      <td style="padding:.8rem 1rem"><span class="badge ${m.status}">${m.status}</span></td>
+      <td style="padding:.8rem 1rem"><button class="btn btn-ghost btn-sm" onclick="openEditModal('${m.id}')">✏ Edit</button></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function quickSearch(q){
+  if(!q)return;
+  gotoSection('search',null);
+  document.getElementById('global-search').value=q;
+  globalSearch(q);
+}
+
+function hl(text,q){
+  if(!q)return text||'';
+  const re=new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return (text||'').replace(re,'<mark style="background:#fef9c3;color:var(--navy);border-radius:2px;padding:0 1px">$1</mark>');
+}
+
+// ══ EDIT MODAL ══
+function openEditModal(id){
+  const m = MEMBERS.find(x => x.id === id);
+  if(!m) return;
+  editingId = id;
+
+  // Set modal title
+  document.getElementById('modal-member-title').textContent = 'Editing: ' + m.fullname;
+
+  // DETAILS
+  document.getElementById('e-fullname').value = m.fullname || '';
+  document.getElementById('e-id').value = m.idNumber || '';
+  document.getElementById('e-dob').value = m.dob || '';
+  document.getElementById('e-gender').value = m.gender || '';
+  document.getElementById('e-marital').value = m.marital || '';
+  document.getElementById('e-phone').value = m.phone || '';
+  document.getElementById('e-email').value = m.email || '';
+  document.getElementById('e-address').value = m.address || '';
+  document.getElementById('e-postal').value = m.postal || '';
+  document.getElementById('e-plan').value = m.plan || '';
+  document.getElementById('e-startdate').value = m.startDate || '';
+  document.getElementById('e-payday').value = m.payDay || '';
+  document.getElementById('e-status').value = m.status || '';
+  document.getElementById('e-role').value = m.role || 'user';
+  document.getElementById('e-password').value = ''; // always blank for reset
+
+  // EXTENDED MEMBERS
+  renderEditExt(m.extendedMembers || []);
+
+  // BENEFICIARY
+  if(m.beneficiary){
+    document.getElementById('eb-name').value = m.beneficiary.fullname || '';
+    document.getElementById('eb-id').value = m.beneficiary.idNumber || '';
+    document.getElementById('eb-rel').value = m.beneficiary.relationship || '';
+    document.getElementById('eb-phone').value = m.beneficiary.phone || '';
+    document.getElementById('eb-email').value = m.beneficiary.email || '';
+  } else {
+    document.getElementById('eb-name').value = '';
+    document.getElementById('eb-id').value = '';
+    document.getElementById('eb-rel').value = '';
+    document.getElementById('eb-phone').value = '';
+    document.getElementById('eb-email').value = '';
+  }
+
+  // DECLARATION
+  if(m.declaration){
+    document.getElementById('ed-name').value = m.declaration.name || '';
+    document.getElementById('ed-decldate').value = m.declaration.date || '';
+    // Signature image (drawn or initials)
+    if(m.declaration.signature){
+      const img = new Image();
+      img.onload = function(){
+        const ctx = document.getElementById('ed-sigCanvas').getContext('2d');
+        ctx.clearRect(0,0,600,120);
+        ctx.drawImage(img,0,0);
+      };
+      img.src = m.declaration.signature;
+    } else {
+      clearCanvas('ed-sigCanvas');
+    }
+  }
+
+  // OFFICE USE
+  if(m.officeUse){
+    document.getElementById('eo-agent').value = m.officeUse.agent || '';
+    document.getElementById('eo-code').value = m.officeUse.code || '';
+    document.getElementById('eo-policy').value = m.officeUse.policy || '';
+    document.getElementById('eo-date').value = m.officeUse.date || '';
+    document.getElementById('eo-notes').value = m.officeUse.notes || '';
+    // Office signature
+    if(m.officeUse.signature){
+      const img = new Image();
+      img.onload = function(){
+        const ctx = document.getElementById('officeCanvas').getContext('2d');
+        ctx.clearRect(0,0,400,100);
+        ctx.drawImage(img,0,0);
+      };
+      img.src = m.officeUse.signature;
+    } else {
+      clearCanvas('officeCanvas');
+    }
+  } else {
+    document.getElementById('eo-agent').value = '';
+    document.getElementById('eo-code').value = '';
+    document.getElementById('eo-policy').value = '';
+    document.getElementById('eo-date').value = '';
+    document.getElementById('eo-notes').value = '';
+    clearCanvas('officeCanvas');
+  }
+
+  // Finally open modal
+  openModal('modal-member');
+}
+
+// Extended members UI
+function renderEditExt(rows){
+  editExtRows = JSON.parse(JSON.stringify(rows));
+  rebuildEditExtUI();
+}
+
+function rebuildEditExtUI(){
+  const wrap = document.getElementById('ext-list');
+  if(!wrap) return;
+  wrap.innerHTML = editExtRows.map((r,i)=>`
+    <div class="ext-row">
+      <input value="${r.fullname||''}" placeholder="Full name">
+      <input value="${r.idNumber||''}" placeholder="ID number">
+      <input value="${r.dob||''}" placeholder="DOB">
+      <input value="${r.gender||''}" placeholder="Gender">
+      <input value="${r.relationship||''}" placeholder="Relationship">
+    </div>`).join('');
+}
+
+function addEditExtRow(){
+  editExtRows.push({fullname:'',idNumber:'',dob:'',gender:'',relationship:''});
+  rebuildEditExtUI();
+}
+
+// ══ SAVE / ADD / DELETE ══
+function saveMember(){
+  if(!editingId){ showToast('No member selected','err'); return; }
+  const m = MEMBERS.find(x => x.id === editingId);
+  if(!m){ showToast('Member not found','err'); return; }
+
+  // Primary details
+  m.fullname   = document.getElementById('e-fullname').value;
+  m.idNumber   = document.getElementById('e-id').value;
+  m.dob        = document.getElementById('e-dob').value;
+  m.gender     = document.getElementById('e-gender').value;
+  m.marital    = document.getElementById('e-marital').value;
+  m.phone      = document.getElementById('e-phone').value;
+  m.email      = document.getElementById('e-email').value;
+  m.address    = document.getElementById('e-address').value;
+  m.postal     = document.getElementById('e-postal').value;
+  m.plan       = document.getElementById('e-plan').value;
+  m.startDate  = document.getElementById('e-startdate').value;
+  m.payDay     = document.getElementById('e-payday').value;
+  m.status     = document.getElementById('e-status').value;
+  m.role       = document.getElementById('e-role').value;
+
+  const newPass = document.getElementById('e-password').value;
+  if(newPass) m.password = newPass;
+
+  // Extended Members
+  m.extendedMembers = editExtRows || [];
+
+  // Beneficiary
+  m.beneficiary = {
+    fullname: document.getElementById('eb-name').value,
+    idNumber: document.getElementById('eb-id').value,
+    relationship: document.getElementById('eb-rel').value,
+    phone: document.getElementById('eb-phone').value,
+    email: document.getElementById('eb-email').value
+  };
+
+  // Declaration
+m.declaration = {
+  name: document.getElementById('ed-name').value,
+  date: document.getElementById('ed-decldate').value,
+  signature: (document.getElementById('ed-sigCanvas').style.display!=='none')
+    ? document.getElementById('ed-sigCanvas').toDataURL()
+    : document.getElementById('initialsCanvas').toDataURL()
+};
+
+// Office Use
+m.officeUse = {
+  agent: document.getElementById('eo-agent').value,
+  code: document.getElementById('eo-code').value,
+  policy: document.getElementById('eo-policy').value,
+  date: document.getElementById('eo-date').value,
+  notes: document.getElementById('eo-notes').value,
+  signature: (document.getElementById('officeCanvas').style.display!=='none')
+    ? document.getElementById('officeCanvas').toDataURL()
+    : document.getElementById('officeInitialsCanvas').toDataURL()
+};
+
+  // Refresh UI
+  renderMembersTable(MEMBERS);
+  renderStats();
+  renderPlanDistribution();
+  renderFullActivity();
+  if(document.getElementById('sec-overview').style.display !== 'none'){
+    renderRecent();
+  }
+
+  // Log activity
+  ACTIVITY.unshift({
+    type: 'edit',
+    text: `Member updated: ${m.fullname}`,
+    sub: `Plan: ${m.plan}, Status: ${m.status}`,
+    time: new Date().toLocaleString('en-ZA')
+  });
+
+  showToast('Member details updated','ok');
+  closeModal('modal-member');
+}
+
+function addMember(){
+  const newMember = {
+    id: 'M' + String(MEMBERS.length+1).padStart(3,'0'),
+    fullname: document.getElementById('a-fullname').value,
+    idNumber: document.getElementById('a-id').value,
+    dob: document.getElementById('a-dob').value,
+    gender: document.getElementById('a-gender').value,
+    marital: 'Single',
+    phone: document.getElementById('a-phone').value,
+    email: document.getElementById('a-email').value,
+    address: document.getElementById('a-address').value,
+    postal: '',
+    plan: document.getElementById('a-plan').value,
+    startDate: document.getElementById('a-startdate').value,
+    payDay: '',
+    status: document.getElementById('a-status').value,
+    role: 'user',
+    password: document.getElementById('a-password').value || 'pass123',
+    extendedMembers: [],
+    beneficiary: {},
+    officeUse: {},
+    signature: '—',
+    registeredAt: new Date().toISOString().split('T')[0]
+  };
+
+  MEMBERS.push(newMember);
+
+  // Refresh UI
+  renderMembersTable(MEMBERS);
+  renderStats();
+  renderPlanDistribution();
+  renderFullActivity();
+  if(document.getElementById('sec-overview').style.display !== 'none'){
+    renderRecent();
+  }
+
+  // Log activity
+  ACTIVITY.unshift({
+    type: 'join',
+    text: `New member registered: ${newMember.fullname}`,
+    sub: `Plan: ${newMember.plan}`,
+    time: new Date().toLocaleString('en-ZA')
+  });
+
+  showToast('New member added','ok');
+  closeModal('modal-add');   // ✅ close modal after adding
+}
+
+function deleteMember(){
+  if(!deletingId){ showToast('No member selected','err'); return; }
+  const m = MEMBERS.find(x=>x.id===deletingId);
+
+  MEMBERS = MEMBERS.filter(mem => mem.id !== deletingId);
+  deletingId = null;
+
+  // Refresh UI
+  renderMembersTable(MEMBERS);
+  renderStats();
+  renderPlanDistribution();
+  renderFullActivity();
+  if(document.getElementById('sec-overview').style.display !== 'none'){
+    renderRecent();
+  }
+
+  // Log activity
+  if(m){
+    ACTIVITY.unshift({
+      type: 'del',
+      text: `Member deleted: ${m.fullname}`,
+      sub: `ID: ${m.idNumber}`,
+      time: new Date().toLocaleString('en-ZA')
+    });
+  }
+
+  showToast('Member deleted','ok');
+  closeModal('modal-delete');   // ✅ close modal after deleting
+}
+
+function promptDelete(id){
+  deletingId = id;
+  const m = MEMBERS.find(x=>x.id===id);
+  document.getElementById('del-name').textContent = m ? m.fullname : 'this member';
+  openModal('modal-delete');
+}
+
+function deleteMember(){
+  if(!deletingId){ showToast('No member selected','err'); return; }
+  const m = MEMBERS.find(x=>x.id===deletingId);
+
+  MEMBERS = MEMBERS.filter(mem => mem.id !== deletingId);
+  deletingId = null;
+
+  // Refresh UI
+  renderMembersTable(MEMBERS);
+renderStats();
+// renderRegistrationsChart();
+renderPlanDistribution();
+renderFullActivity();
+renderRecent();
+
+  // Log activity
+  if(m){
+    ACTIVITY.unshift({
+      type: 'del',
+      text: `Member deleted: ${m.fullname}`,
+      sub: `ID: ${m.idNumber}`,
+      time: new Date().toLocaleString('en-ZA')
+    });
+    renderMembersTable(MEMBERS);
+renderStats();
+// renderRegistrationsChart();
+renderPlanDistribution();
+renderFullActivity();
+renderRecent(); // if you added the recent registrations panel
+
+  }
+
+  showToast('Member deleted','ok');
+}
+
+function confirmDelete(){
+  closeModal('modal-delete');
+  deleteMember();
+}
+
+// ══ PLAN DISTRIBUTION ══
+function renderPlanDistribution(){
+  const total = MEMBERS.length;
+
+  // Build a dictionary of counts (case-insensitive)
+  const counts = MEMBERS.reduce((acc,m)=>{
+    const plan = (m.plan||'').toLowerCase();
+    acc[plan] = (acc[plan]||0) + 1;
+    return acc;
+  },{});
+
+  // Extract counts for the three plans
+  const standardCount = counts['standard'] || 0;
+  const premiumCount  = counts['premium']  || 0;
+  const execCount     = counts['executive']|| 0;
+
+  // Update DOM
+  document.getElementById('pd-standard').textContent =
+    `${standardCount} (${total ? (standardCount/total*100).toFixed(1)+'%' : '0%'})`;
+  document.getElementById('pd-premium').textContent =
+    `${premiumCount} (${total ? (premiumCount/total*100).toFixed(1)+'%' : '0%'})`;
+  document.getElementById('pd-exec').textContent =
+    `${execCount} (${total ? (execCount/total*100).toFixed(1)+'%' : '0%'})`;
+}
+
+// ══ EXPORT ══
+function exportData(fmt){
+  if(!MEMBERS.length){ 
+    showToast('No members to export','err'); 
+    return; 
+  }
+
+  if(fmt==='csv'){
+    // Build CSV
+    const header = ["ID","Full Name","ID Number","Phone","Email","Plan","Status","Start Date"];
+    const rows = MEMBERS.map(m=>[
+      m.id, m.fullname, m.idNumber, m.phone, m.email, m.plan, m.status, m.startDate
+    ]);
+    const csv = [header.join(","), ...rows.map(r=>r.join(","))].join("\n");
+    dl(csv, "members.csv", "text/csv");
+  }
+  else if(fmt==='json'){
+    const json = JSON.stringify(MEMBERS, null, 2);
+    dl(json, "members.json", "application/json");
+  }
+  else if(fmt==='pdf'){
+    // Simple text PDF using jsPDF (must include jsPDF library in HTML)
+    const doc = new jsPDF();
+    doc.text("Member Report", 14, 20);
+    MEMBERS.forEach((m,i)=>{
+      doc.text(`${i+1}. ${m.fullname} (${m.plan}) - ${m.status}`, 14, 30 + i*10);
+    });
+    doc.save("members.pdf");
+  }
+  else if(fmt==='word'){
+    // Basic Word export using Blob
+    let content = "Member Report\n\n";
+    MEMBERS.forEach((m,i)=>{
+      content += `${i+1}. ${m.fullname} | ${m.plan} | ${m.status}\n`;
+    });
+    dl(content, "members.doc", "application/msword");
+  }
+}
+
+// Download helper
+function dl(content, filename, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// ══ MODAL HELPERS ══
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function closeModalClick(e,id){if(e.target.id===id)closeModal(id)}
+function switchTab(prefix,id,btn){
+  btn.closest('.modal').querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  btn.closest('.modal').querySelectorAll('.mtab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(prefix+'-'+id).classList.add('active');
+}
+
+// ══ SIDEBAR ══
+function openSb(){document.getElementById('sidebar').classList.add('open');document.getElementById('sbOverlay').classList.add('show')}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('show')}
+
+// ══ TOAST ══
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show '+(type||'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',3200);
+}
+
+// ══ HELPERS ══
+function fmtDate(d){if(!d)return'—';const dt=new Date(d);return dt.toLocaleDateString('en-ZA',{year:'numeric',month:'short',day:'numeric'})}
+function setVal(id,val){const s=document.getElementById(id);if(!s||!val)return;for(const o of s.options){if(o.value===val||o.text===val){s.value=o.value;break}}}
+
+</script>
+
+</body>
+</html>

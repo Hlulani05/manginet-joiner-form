@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manginet Life – Burial Scheme</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0B1F3A;
+  --navy2: #142d52;
+  --navy3: #1a3a6b;
+  --gold: #C9A84C;
+  --gold2: #e8c96a;
+  --gold-pale: #fdf6e3;
+  --white: #fff;
+  --off: #f7f8fc;
+  --muted: #6b7a8d;
+  --border: #dde3ec;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden}
+ 
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:1.25rem 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .3s,box-shadow .3s;
+}
+nav.scrolled{background:rgba(11,31,58,.97);box-shadow:0 2px 20px rgba(0,0,0,.3)}
+.nav-brand{display:flex;align-items:center;gap:.85rem;text-decoration:none}
+.nav-logo{width:40px;height:40px;border:2.5px solid var(--gold);border-radius:8px;position:relative;flex-shrink:0}
+.nav-logo::before{content:'';position:absolute;top:7px;left:7px;right:7px;height:2px;background:var(--gold);box-shadow:0 6px 0 var(--gold),0 12px 0 var(--gold)}
+.nav-brand span{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;letter-spacing:.12em;color:var(--gold2)}
+.nav-links{display:flex;align-items:center;gap:.5rem}
+.nav-links a{
+  color:rgba(255,255,255,.75);text-decoration:none;font-size:.88rem;font-weight:500;
+  padding:.55rem 1.1rem;border-radius:6px;transition:all .2s;
+}
+.nav-links a:hover{color:var(--white);background:rgba(255,255,255,.08)}
+.nav-links .btn-nav{
+  background:var(--gold);color:var(--navy);font-weight:700;
+  padding:.6rem 1.35rem;border-radius:7px;
+}
+.nav-links .btn-nav:hover{background:var(--gold2);transform:translateY(-1px)}
+.nav-hamburger{display:none;background:none;border:none;color:var(--white);font-size:1.5rem;cursor:pointer}
+.mobile-menu{
+  display:none;position:fixed;inset:0;background:var(--navy);z-index:200;
+  flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+}
+.mobile-menu.open{display:flex}
+.mobile-menu a{font-size:1.3rem;color:var(--white);text-decoration:none;font-weight:600}
+.mobile-menu .close-btn{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:var(--white);font-size:2rem;cursor:pointer}
+ 
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+  padding:7rem 5% 4rem;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(145deg,var(--navy) 0%,#0d2444 55%,#0a1a30 100%);
+}
+.hero-orb{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,168,76,.18) 0%,transparent 70%);
+}
+.hero-orb.o1{width:600px;height:600px;top:-100px;right:-100px}
+.hero-orb.o2{width:400px;height:400px;bottom:-80px;left:-60px}
+.hero-orb.o3{width:250px;height:250px;top:40%;right:35%;opacity:.5}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(201,168,76,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,168,76,.04) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.hero-content{
+  position:relative;z-index:2;
+  max-width:680px;
+  animation:fadeUp .9s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.35);
+  color:var(--gold2);padding:.4rem 1rem;border-radius:20px;
+  font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  margin-bottom:1.75rem;
+}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.5rem,6vw,4rem);
+  font-weight:700;line-height:1.15;
+  margin-bottom:1.5rem;
+  color:var(--white);
+}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{
+  font-size:1.1rem;color:rgba(255,255,255,.72);
+  line-height:1.75;max-width:520px;margin-bottom:2.5rem;
+}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-hero{
+  display:inline-flex;align-items:center;gap:.6rem;
+  padding:1rem 2rem;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;
+  text-decoration:none;cursor:pointer;border:none;
+  transition:all .25s;
+}
+.btn-hero.primary{background:var(--gold);color:var(--navy)}
+.btn-hero.primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,168,76,.4)}
+.btn-hero.secondary{background:transparent;color:var(--white);border:2px solid rgba(255,255,255,.3)}
+.btn-hero.secondary:hover{border-color:var(--gold);color:var(--gold)}
+.hero-stats{
+  position:relative;z-index:2;
+  margin-top:5rem;padding-top:3rem;
+  border-top:1px solid rgba(255,255,255,.1);
+  display:flex;gap:3rem;flex-wrap:wrap;
+  animation:fadeUp 1.2s ease .3s both;
+}
+.hero-stat strong{
+  font-family:'Playfair Display',serif;
+  display:block;font-size:2.5rem;color:var(--gold2);
+}
+.hero-stat span{font-size:.78rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em}
+ 
+/* FEATURES STRIP */
+.features{
+  background:var(--white);color:var(--navy);
+  padding:5rem 5%;
+}
+.section-label{
+  font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1rem;
+}
+.features h2{
+  font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);
+  color:var(--navy);margin-bottom:1rem;
+}
+.features .sub{color:var(--muted);font-size:1rem;max-width:520px;line-height:1.7;margin-bottom:3rem}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
+.feat-card{
+  background:var(--off);border:1px solid var(--border);
+  border-radius:14px;padding:2rem 1.75rem;
+  transition:all .3s;
+}
+.feat-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(11,31,58,.1);border-color:var(--gold)}
+.feat-icon{font-size:2rem;margin-bottom:1.25rem}
+.feat-card h3{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--navy);margin-bottom:.6rem}
+.feat-card p{font-size:.88rem;color:var(--muted);line-height:1.6}
+ 
+/* HOW IT WORKS */
+.how{background:var(--navy);padding:5rem 5%;color:var(--white)}
+.how h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:3rem;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem}
+.step{text-align:center;padding:2rem 1.5rem}
+.step-num{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--gold);color:var(--navy);
+  font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1.25rem;
+}
+.step h3{font-size:1rem;font-weight:600;margin-bottom:.6rem;color:var(--gold2)}
+.step p{font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.65}
+ 
+/* CTA BANNER */
+.cta-banner{
+  background:linear-gradient(135deg,var(--gold) 0%,#a07830 100%);
+  padding:4rem 5%;text-align:center;
+}
+.cta-banner h2{font-family:'Playfair Display',serif;font-size:clamp(1.75rem,4vw,2.5rem);color:var(--navy);margin-bottom:1rem}
+.cta-banner p{color:rgba(11,31,58,.75);font-size:1rem;margin-bottom:2rem}
+.btn-cta{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--navy);color:var(--white);
+  padding:1rem 2.25rem;border-radius:10px;
+  font-size:1rem;font-weight:700;text-decoration:none;
+  transition:all .25s;
+}
+.btn-cta:hover{background:var(--navy2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(11,31,58,.3)}
+ 
+/* FOOTER */
+footer{
+  background:#060f1d;color:rgba(255,255,255,.55);
+  padding:3.5rem 5% 2rem;
+}
+.footer-top{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr;
+  gap:2.5rem;margin-bottom:2.5rem;
+}
+.footer-brand p{font-size:.88rem;line-height:1.7;margin-top:1rem;max-width:280px}
+.footer-col h4{
+  font-family:'Playfair Display',serif;font-size:.95rem;
+  color:var(--gold2);margin-bottom:1.1rem;
+}
+.footer-col a{
+  display:block;color:rgba(255,255,255,.55);text-decoration:none;
+  font-size:.85rem;margin-bottom:.55rem;transition:color .2s;
+}
+.footer-col a:hover{color:var(--gold2)}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.08);padding-top:1.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:1rem;font-size:.8rem;
+}
+.footer-bottom span{color:rgba(255,255,255,.35)}
+ 
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .nav-hamburger{display:block}
+  .hero{padding:6rem 5% 3rem}
+  .hero-stats{gap:1.5rem;margin-top:3rem}
+  .footer-top{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;text-align:center}
+}
+@media(max-width:480px){
+  .hero-cta{flex-direction:column}
+  .btn-hero{justify-content:center}
+}
+
+/* MODAL OVERLAY */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal.open {
+  display: flex;
+}
+.modal-content {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  max-width: 500px;
+  width: 90%;
+  animation: fadeIn .3s ease;
+}
+
+/* HEADER WITH CLOSE BUTTON */
+.sec-head {
+  position: relative;
+  background: var(--navy);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+.sec-head .close {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #fff;
+}
+
+/* SECTION BADGE */
+.sec-num {
+  width: 30px;
+  height: 30px;
+  background: var(--gold);
+  color: var(--navy);
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: .9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sec-head h2 {
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.sec-head p {
+  font-size: .8rem;
+  opacity: .7;
+  margin-top: .1rem;
+}
+.sec-body {
+  padding: 1.75rem 1.5rem;
+}
+
+/* FORM GRID */
+.fg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.25rem;
+}
+.span2 { grid-column: span 2; }
+
+/* FORM ELEMENTS */
+.fg-label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: .02em;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .35rem;
+}
+.fg-label .req { color: var(--danger); }
+
+input {
+  width: 100%;
+  padding: .75rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem;
+  color: var(--navy);
+  background: #fff;
+  outline: none;
+  transition: all .2s;
+}
+input:focus {
+  border-color: var(--navy3);
+  box-shadow: 0 0 0 3px rgba(26,58,107,.1);
+}
+input.err-field {
+  border-color: var(--danger);
+  background: #fff5f5;
+}
+
+/* FORM ACTIONS */
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  flex-wrap: wrap;
+}
+.form-actions label {
+  font-size: .85rem;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.btn-primary {
+  background: linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color: #fff;
+  border: none;
+  padding: .9rem 2rem;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .25s;
+  letter-spacing: .02em;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(11,31,58,.3);
+}
+
+/* ALT LINK BELOW FORM */
+.alt-link {
+  margin-top: 1rem;
+  font-size: .85rem;
+  text-align: center;
+}
+.alt-link a {
+  color: var(--navy3);
+  text-decoration: none;
+  font-weight: 600;
+}
+.alt-link a:hover {
+  text-decoration: underline;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .modal-content {
+    max-width: 95%;
+    margin: 0 1rem;
+  }
+  .fg {
+    grid-template-columns: 1fr;
+  }
+  .span2 { grid-column: span 1; }
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .btn-primary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* RESPONSIVE BEHAVIOR */
+@media(max-width:768px){
+  .form-actions {
+    flex-direction: column;
+    align-items: flex-start; /* left align Remember Me */
+  }
+  .btn-primary {
+    width: 100%;
+    text-align: center;
+    margin-top: .5rem;
+  }
+}
+
+@media(max-width:480px){
+  .sec-head h2 { font-size: .9rem; }
+  .sec-head p { font-size: .75rem; }
+  input { font-size: .85rem; }
+  .btn-primary { font-size: .9rem; padding: .8rem 1.5rem; }
+}
+
+</style>
+</head>
+<body>
+ 
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo"></div>
+    <span>MANGINET LIFE</span>
+  </a>
+  <div class="nav-links">
+    <a href="#how">How It Works</a>
+    <a href="#" onclick="openSignup()">Signup</a>
+    <a href="#" class="btn-nav" onclick="openLogin()">Login</a>
+  </div>
+  <button class="nav-hamburger" onclick="openMenu()">☰</button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="close-btn" onclick="closeMenu()">✕</button>
+<!-------      <a href="#features" onclick="closeMenu()">Coverage</a>  ------->
+  <a href="#how" onclick="closeMenu()">How It Works</a>
+    <a href="#" onclick="openSignup()">Signup</a>
+    <a href="#" class="btn-nav" onclick="openLogin()">Login</a>
+</div>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-orb o1"></div>
+  <div class="hero-orb o2"></div>
+  <div class="hero-orb o3"></div>
+  <div class="hero-grid"></div>
+  <div style="position:relative;z-index:2;width:100%">
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span>Burial Scheme New Joiner Portal</span>
+      </div>
+      <h1>Dignified Coverage<br>for <em>Every Family</em></h1>
+      <p>Register your household under Manginet Life's Burial Scheme — up to 13 extended members, three flexible coverage plans, and fast claims processing when it matters most.</p>
+      <div class="hero-cta">
+        <a href="home.html" class="btn-hero primary">Get Started &nbsp;</a>
+    <!-----    <a href="home.html" class="btn-hero primary">Get Started &nbsp;</a>
+        
+     <a href="login.html" class="btn-hero secondary">Member Login</a>
+     ----->
+     </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>13</strong><span>Members Per Policy</span></div>
+      <div class="hero-stat"><strong>3</strong><span>Coverage Plans</span></div>
+      <div class="hero-stat"><strong>24/7</strong><span>Support Available</span></div>
+      <div class="hero-stat"><strong>100%</strong><span>Secure &amp; Confidential</span></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-label" style="text-align:center;color:var(--gold)">Simple Process</div>
+  <h2>How It Works</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Fill the Form</h3>
+      <p>Complete the new joiner form with your personal, family, and beneficiary details — takes about 5 minutes.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Sign &amp; Submit</h3>
+      <p>Add your digital signature or initials to confirm your declaration and submit your application.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Get Approved</h3>
+      <p>Our office reviews and activates your policy. You'll receive confirmation once everything is in order.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h3>Stay Covered</h3>
+      <p>Log into your member portal anytime to update details, check your policy, or contact support.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- CTA BANNER -->
+<!--
+<section class="cta-banner">
+  <h2>Ready to Protect Your Family?</h2>
+  <p>Join thousands of South African households already covered under Manginet Life.</p>
+  <a href="home.html" class="btn-cta">Get Started Today &nbsp;→</a>
+</section>  
+-->
+ 
+<!-- SIGNUP MODAL -->
+<div id="signupModal" class="modal">
+  <div class="modal-content form-section">
+    <div class="sec-head">
+      <div class="sec-num">S</div>
+      <div><h2>Signup</h2><p>Create your account</p></div>
+      <span class="close" onclick="closeSignup()">✕</span>
+    </div>
+    <div class="sec-body">
+      <div class="fg">
+        <div class="span2">
+          <div class="fg-label">Full Names <span class="req">*</span></div>
+          <input type="text" id="signupName" placeholder="Full names as per South African ID">
+        </div>
+        <div>
+          <div class="fg-label">Email Address <span class="req">*</span></div>
+          <input type="email" id="signupEmail" placeholder="your@email.com">
+        </div>
+        <div>
+          <div class="fg-label">SA ID Number <span class="req">*</span></div>
+          <input type="text" id="signupId" placeholder="13-digit ID number" maxlength="13">
+        </div>
+        <div>
+          <div class="fg-label">Password <span class="req">*</span></div>
+          <input type="password" id="signupPw" placeholder="Password">
+        </div>
+        <div>
+          <div class="fg-label">Confirm Password <span class="req">*</span></div>
+          <input type="password" id="signupPwConfirm" placeholder="Confirm Password">
+        </div>
+      </div>
+      <div class="form-actions">
+        <label><input type="checkbox" id="signupRemember"> Remember Me</label>
+              <p class="alt-link" style="color: #060f1d;">Already have an account? 
+                <a href="#" onclick="switchToLogin()">Login here</a>
+              </p>
+        <button type="submit" class="btn-primary" onclick="handleSignup(event)">Register</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal">
+  <div class="modal-content form-section">
+    <div class="sec-head">
+      <div class="sec-num">L</div>
+      <div><h2>Login</h2><p>Access your dashboard</p></div>
+      <span class="close" onclick="closeLogin()">✕</span>
+    </div>
+    <div class="sec-body">
+      <div class="fg">
+        <div class="span2">
+          <div class="fg-label">Email Address <span class="req">*</span></div>
+          <input type="email" id="loginEmail" placeholder="your@email.com">
+        </div>
+        <div class="span2">
+          <div class="fg-label">Password <span class="req">*</span></div>
+          <input type="password" id="loginPw" placeholder="Password">
+        </div>
+      </div>
+      <div class="form-actions">
+        <label><input type="checkbox" id="loginRemember"> Remember Me</label>
+      <p class="alt-link" style="color: #060f1d;">Don’t have an account yet? <a href="#" onclick="switchToSignup()">Signup here</a></p>
+        <button type="submit" class="btn-primary" onclick="handleLogin(event)">Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-brand" style="text-decoration:none">
+        <div class="nav-logo"></div>
+        <span style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;letter-spacing:.1em;color:#e8c96a">MANGINET LIFE</span>
+      </a>
+      <p>Providing dignified burial coverage for South African families. Register today and give your loved ones the security they deserve.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="#">New Joiner Form</a>
+      <a href="#">Member Login</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <a href="tel:+27645034175">+27 64 503 4175</a>
+      <a href="mailto:admin@manginet.co.za">admin@manginet.co.za</a>
+      <a href="https://www.manginet.co.za" target="_blank">www.manginet.co.za</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Manginet Life. All rights reserved.</span>
+    <span>Designed by Maluleke Hlulani.</span>
+  </div>
+</footer>
+ 
+<script>
+// Switch between modals
+function switchToLogin(){
+  closeSignup();
+  openLogin();
+}
+function switchToSignup(){
+  closeLogin();
+  openSignup();
+}
+
+// Off-click close
+window.addEventListener('click', function(e){
+  if(e.target.classList.contains('modal')){
+    e.target.style.display='none';
+  }
+});
+
+function handleSignup(e){
+  e.preventDefault();
+  const newUser={
+    fullname:document.getElementById('signupName').value.trim(),
+    email:document.getElementById('signupEmail').value.trim(),
+    idNumber:document.getElementById('signupId').value.trim(),
+    password:document.getElementById('signupPw').value,
+    role:'user' // default role
+  };
+  const users=JSON.parse(localStorage.getItem('manginet_members')||'[]');
+  if(users.find(u=>u.idNumber===newUser.idNumber)){
+    alert('A user with this ID already exists.');
+    return;
+  }
+  users.push(newUser);
+  localStorage.setItem('manginet_members',JSON.stringify(users));
+  alert('Signup successful! You are registered as a User.');
+  closeSignup();
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('loginEmail').value.trim();
+  const pw=document.getElementById('loginPw').value;
+  const users=JSON.parse(localStorage.getItem('manginet_members')||'[]');
+  const user=users.find(u=>u.email===email && u.password===pw);
+  if(!user){ alert('Invalid credentials'); return; }
+  if(user.role==='user') window.location.href='user.html';
+  if(user.role==='superuser') window.location.href='signup.html';
+  if(user.role==='admin') window.location.href='admin.html';
+}
+
+function openSignup(){ document.getElementById('signupModal').style.display='flex'; }
+function closeSignup(){ document.getElementById('signupModal').style.display='none'; }
+function openLogin(){ document.getElementById('loginModal').style.display='flex'; }
+function closeLogin(){ document.getElementById('loginModal').style.display='none'; }
+
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60)
+})
+function openMenu(){document.getElementById('mobileMenu').classList.add('open')}
+function closeMenu(){document.getElementById('mobileMenu').classList.remove('open')}
+</script>
+</body>
+</html>
